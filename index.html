@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Умная палата</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0a0c0f;--panel:#12161b;--panel2:#1a2027;--line:#28303a;--tx:#e8edf3;--mut:#8a95a3;--acc:#4aa3ff;--ok:#35d07f;--warn:#ffd23f;--bad:#ff5a5f;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);overflow:hidden}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#hdr{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:54px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ttl{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+#stepNum{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+#stepName{font-size:18px}
+.icon{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:21px;flex:none}
+#stage{position:relative;overflow:hidden;background:#000;min-height:0;min-width:0;touch-action:none}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#panel{display:flex;flex-direction:column;gap:8px;background:var(--panel);border-top:1px solid var(--line);max-height:58vh;max-height:58dvh;min-height:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#hint{font-size:14px;color:#c4ced9;line-height:1.38}
+#body{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;flex:1;padding:2px 0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#body>*{flex:none}
+#nav{display:flex;gap:10px}
+#nav .btn{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel2);color:var(--tx);font-weight:650;text-align:center}
+.btn:active{filter:brightness(1.25)}
+.btn.primary{background:var(--acc);border-color:transparent;color:#04121f}
+.btn.go{background:var(--ok);border-color:transparent;color:#03160c;font-size:18px;font-weight:800}
+.btn.small{min-height:44px;padding:6px 12px;font-size:14px}
+.btn.danger{color:#ffb3b5;border-color:#5a2a2d}
+.btn.on{outline:2px solid var(--acc)}
+.bigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:88px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel2);font-size:17px;font-weight:750}
+.big.on{border-color:var(--acc);background:#13283b}
+.bi{font-size:30px;line-height:1}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ct{font-weight:700;font-size:14px;color:#c4ced9}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.fl{font-size:14px;color:#c4ced9}
+.fld{display:flex;flex-direction:column;gap:4px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
+.status{font-size:13.5px;line-height:1.42;padding:9px 11px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:#c4ced9;-webkit-user-select:text;user-select:text}
+.status.ok{border-color:#1f5a3c;background:#112419;color:#a7f0c6}
+.status.warn{border-color:#6a5a1c;background:#241f0e;color:#ffe58a}
+.status.bad{border-color:#6a2a2d;background:#2a1214;color:#ffb3b5}
+select,input[type=number]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0e1216;color:var(--tx);padding:6px 10px;font:inherit;-webkit-user-select:text;user-select:text}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#0e1216;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:650;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:4px;font-size:13.5px;padding:0 1px;white-space:nowrap}
+.seg button.on{background:var(--panel2);color:var(--tx);box-shadow:0 0 0 1px var(--acc) inset}
+.zdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.rng{width:100%;accent-color:var(--acc);height:38px;margin:0}
+.tm{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;white-space:nowrap}
+.fine{font-size:12px;line-height:1.5;color:var(--mut);margin:0;-webkit-user-select:text;user-select:text}
+.card summary{font-weight:700;font-size:14px;color:#c4ced9;min-height:28px;cursor:pointer}
+.card details ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:#c4ced9}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}
+.swt{display:flex;flex-direction:column;font-size:14px}
+.swt small{color:var(--mut);font-size:12.5px}
+.sw{position:relative;width:54px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:16px;background:#2a323c;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{transform:translateX(22px)}
+
+/* поверх видео */
+#hud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;gap:5px;flex-wrap:wrap;padding:8px;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:11px;background:rgba(10,12,15,.78);border:1px solid rgba(255,255,255,.14);font-size:12.5px;color:#dfe6ee;min-height:30px;white-space:nowrap}
+.chip b{font-size:16px;font-variant-numeric:tabular-nums}
+.chip small{font-size:11px;color:var(--mut)}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
+#banner{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;padding:8px 11px;border-radius:12px;background:rgba(36,31,14,.94);border:1px solid #8a741c;color:#ffe58a;font-size:13px;line-height:1.35;font-weight:600;pointer-events:none}
+
+/* мониторинг */
+#mon{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));max-height:66vh;max-height:66dvh}
+#monScroll{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:0;flex:0 1 auto;touch-action:pan-y}
+#monScroll>*{flex:none}
+.plate{border-radius:11px;border:1px solid rgba(0,0,0,.45);border-left:7px solid var(--pl);background:var(--pbg);color:var(--pink);padding:5px 9px;-webkit-user-select:none}
+.plate.ok{--pbg:rgba(204,239,182,.95);--pink:#12250f;--pl:#2fbf6a}
+.plate.warn{--pbg:rgba(255,224,117,.96);--pink:#2b2300;--pl:#f2b705}
+.plate.bad{--pbg:rgba(190,34,42,.96);--pink:#fff;--pl:#ff4650}
+.plate.grey{--pbg:rgba(196,208,222,.92);--pink:#18212b;--pl:#8aa0b8}
+.phead{display:flex;align-items:baseline;gap:8px;min-width:0}
+.pt{font-size:10.5px;font-weight:750;opacity:.72;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.pv{font-size:17px;font-weight:800;line-height:1.2}
+.pn{font-size:12px;font-weight:650;opacity:.85;line-height:1.25}
+.pn:empty{display:none}
+.dots{display:flex;flex-wrap:wrap;gap:1px 10px;margin-top:2px;font-size:11px;font-weight:700}
+.dots span{display:inline-flex;align-items:center;gap:4px;opacity:.55;white-space:nowrap}
+.dots span.on{opacity:1}
+.dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;display:inline-block}
+.dots span.on i{background:currentColor}
+#ovl{display:flex;align-items:center;gap:10px;padding:7px 10px;position:sticky;top:0;z-index:2;background:linear-gradient(var(--pbg),var(--pbg)),var(--panel);box-shadow:0 4px 0 var(--panel)}
+#ovl .otxt{flex:1;min-width:0}
+#ovTitle{font-size:22px;font-weight:900;line-height:1.1;letter-spacing:.02em}
+#ovReason{font-size:13px;font-weight:700;line-height:1.25}
+#ovl.bad{animation:alarm 1s steps(2,jump-none) infinite}
+@keyframes alarm{50%{filter:brightness(1.35)}}
+#btnAck{flex:none;min-height:48px;background:#fff;color:#7a0c12;border-color:transparent;font-weight:850}
+#testBar{display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:11px;border:1px dashed #4a5666}
+#marks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#marks .btn{min-height:40px;padding:2px;font-size:12.5px;border-radius:10px;line-height:1.15}
+#btnMarks{min-height:38px;font-size:13px}
+#fileCtl{display:flex;align-items:center;gap:8px;flex:none}
+#fileCtl .rng{flex:1;height:30px}
+#tools{display:flex;gap:4px;flex:none}
+#tools .btn{flex:1 1 auto;min-width:34px;min-height:46px;padding:2px 3px;font-size:13px;border-radius:11px;white-space:nowrap}
+@media (max-width:359px){#tools{gap:3px}#tools .btn{min-width:28px;font-size:12px;padding:2px 1px}}
+
+/* листы и сообщения */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.scard{width:min(560px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));touch-action:pan-y}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
+.shead button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:18px}
+#sheetBody{display:flex;flex-direction:column;gap:10px}
+.trow{display:grid;grid-template-columns:26px 52px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.trow small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.tres{font-weight:800;text-align:right;white-space:nowrap}
+.tres.ok{color:var(--ok)}
+.tres.bad{color:var(--bad)}
+.jrow{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding:6px 0 6px 8px;border-bottom:1px solid var(--line);border-left:4px solid var(--mut);font-size:13px}
+.jrow.ok{border-left-color:var(--ok)}
+.jrow.warn{border-left-color:var(--warn)}
+.jrow.bad{border-left-color:var(--bad)}
+.empty{color:var(--mut);padding:12px 4px;text-align:center}
+pre.diag{margin:0;white-space:pre-wrap;word-break:break-word;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#c4ced9;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%) translateY(12px);z-index:80;width:max-content;max-width:92vw;padding:11px 15px;border-radius:12px;background:#222a34;border:1px solid #3a4452;color:#eef3f8;font-size:14px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#app.run{grid-template-rows:minmax(0,1fr) auto;padding-bottom:0}
+#app.run #hdr,#app.run #panel{display:none}
+@media (orientation:landscape){
+  #app:not(.run){grid-template-columns:minmax(0,1fr) minmax(310px,40%);grid-template-rows:auto minmax(0,1fr)}
+  #app:not(.run) #hdr{grid-column:1/-1}
+  #app:not(.run) #stage{grid-column:1;grid-row:2}
+  #app:not(.run) #panel{grid-column:2;grid-row:2;max-height:none;border-top:0;border-left:1px solid var(--line)}
+  #app.run{grid-template-columns:minmax(0,1fr) minmax(300px,42%);grid-template-rows:minmax(0,1fr)}
+  #app.run #mon{grid-column:2;grid-row:1;max-height:none;border-top:0;border-left:1px solid var(--line)}
+  #app.run #monScroll{flex:1 1 auto}
+}
+@media (max-height:430px){.plate{padding:3px 8px}.pv{font-size:15px}#ovTitle{font-size:18px}.dots{font-size:10px}#tools .btn{min-height:40px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <div class="ttl"><span id="stepNum">1 / 2</span><b id="stepName">Источник</b></div>
+    <button id="btnGear" class="icon" type="button" aria-label="Настройки">⚙</button>
+  </header>
+  <div id="stage">
+    <video id="video" playsinline webkit-playsinline muted></video>
+    <canvas id="cv"></canvas>
+    <div id="hud" hidden>
+      <div class="chip" id="chFps"><b>—</b><small>кадр/с</small></div>
+      <div class="chip" id="chDev">…</div>
+      <div class="chip warn" id="chDemo" hidden>ДЕМО</div>
+      <div class="chip" id="chMore" hidden></div>
+    </div>
+    <div id="banner" hidden></div>
+  </div>
+  <section id="panel">
+    <div id="hint"></div>
+    <div id="body"></div>
+    <div id="nav"><button id="btnBack" class="btn" type="button" hidden>Назад</button><button id="btnNext" class="btn primary" type="button">Далее</button></div>
+  </section>
+  <section id="mon" hidden>
+    <div id="monScroll">
+      <div id="ovl" class="plate grey"><div class="otxt"><div id="ovTitle">НЕ ВИЖУ</div><div id="ovReason">набираю данные</div></div><button id="btnAck" class="btn" type="button" hidden>Проверено</button></div>
+      <div id="pPos" class="plate grey"><div class="phead"><span class="pt">Положение</span></div><div class="phead"><span class="pv">…</span><span class="pn"></span></div><div class="dots"></div></div>
+      <div id="pFall" class="plate grey"><div class="phead"><span class="pt">Падение и равновесие</span></div><div class="phead"><span class="pv">…</span><span class="pn"></span></div><div class="dots"></div></div>
+      <div id="pImm" class="plate grey"><div class="phead"><span class="pt">Неподвижность</span></div><div class="phead"><span class="pv">…</span><span class="pn"></span></div><div class="dots"></div></div>
+      <div id="testBar" hidden>
+        <div class="fine">Нажимайте в момент, когда это происходит на самом деле:</div>
+        <div id="marks"></div>
+        <button id="btnMarks" class="btn" type="button">Отметки: 0 ▸</button>
+      </div>
+    </div>
+    <div id="fileCtl" hidden><input id="seek" class="rng" type="range" min="0" max="0" step="0.02" value="0" aria-label="Перемотка"><span id="tm" class="tm"></span></div>
+    <div id="tools">
+      <button id="tPlay" class="btn" type="button" aria-label="Пауза">⏸</button>
+      <button id="tRestart" class="btn" type="button" aria-label="С начала">↺</button>
+      <button id="tBack" class="btn" type="button">−1с</button>
+      <button id="tFwd" class="btn" type="button">+1с</button>
+      <button id="tTest" class="btn" type="button">Тест</button>
+      <button id="tLog" class="btn" type="button">Журнал</button>
+      <button id="tGear" class="btn" type="button" aria-label="Настройки">⚙</button>
+      <button id="tExit" class="btn" type="button" aria-label="Остановить">✕</button>
+    </div>
+  </section>
+</div>
+<div id="sheet" class="sheet" hidden><div class="scard"><div class="shead"><b id="sheetTitle"></b><button id="sheetClose" type="button" aria-label="Закрыть">✕</button></div><div id="sheetBody"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="fileIn" type="file" accept="video/*" hidden>
+<script>
+"use strict";
+/* ==== CORE:BEGIN ====
+ * Чистая логика без DOM: признаки позы, зоны, три плашки, общий цвет, удержание красного, режим теста.
+ * Все пороги — в DEF_CFG (меняются в настройках). Длины — в «туловищах» B (плечи–таз стоящего, ≈ 0,5 м),
+ * поэтому пороги не зависят от расстояния до камеры.
+ */
+const DEF_CFG = {
+  // камера и скорость
+  delegate: 'auto', frameMax: 640, camRes: 720, maxFps: 20, idleFps: 10, rotAssist: true, fileSlow: true, wake: true,
+  detConf: 0.5, presConf: 0.5, trkConf: 0.5, slowMs: 90,
+  // видимость (серый)
+  visThr: 0.5, blindSec: 0.6, lostSec: 1.5, minFps: 6, doorMargin: 0.06, blanket: false,
+  // положение
+  tiltUp: 35, tiltLie: 60, kneeStraight: 150, kneeBent: 125, hipStand: 1.25, hipFloor: 0.45, walkSpeed: 0.45, confirmSec: 0.5, confirmN: 4,
+  // падение и равновесие
+  dropSpeed: 1.4, fallTilt: 50, fallSec: 1.0, slideSec: 2.5, slideBack: 30, floorSec: 2.0, swayDeg: 10, swayRev: 2, swayWin: 3, wallArm: 0.85, wallSec: 1.5,
+  // неподвижность
+  moveThr: 0.08, stillWin: 3, reposHours: 2, slumpTilt: 30, slumpSec: 4,
+  // тревога, демо, тест
+  ackPause: 30, demo: false, demoFactor: 120, matchSec: 15
+};
+
+const DEG = 180 / Math.PI;
+const clamp = (v, a, b) => (v < a ? a : (v > b ? b : v));
+const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function median(a) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length & 1 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function quantile(a, q) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
+function norm3(v) { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; }
+function vecAngle(u, v) { const a = norm3(u), b = norm3(v); return Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)) * DEG; }
+function angleAt(a, b, c) { const ux = a.x - b.x, uy = a.y - b.y, vx = c.x - b.x, vy = c.y - b.y; return Math.acos(clamp((ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1), -1, 1)) * DEG; }
+const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+function reversals(s, amp) {   // сколько раз сигнал сменил направление с размахом не меньше amp
+  let dir = 0, last = s[0], n = 0;
+  for (const v of s) {
+    if (dir === 0) { if (v - last >= amp) { dir = 1; last = v; } else if (last - v >= amp) { dir = -1; last = v; } }
+    else if (dir > 0) { if (v > last) last = v; else if (last - v >= amp) { dir = -1; last = v; n++; } }
+    else { if (v < last) last = v; else if (v - last >= amp) { dir = 1; last = v; n++; } }
+  }
+  return n;
+}
+function durStr(s) { s = Math.max(0, Math.round(s)); if (s < 60) return s + ' с'; const m = Math.floor(s / 60); if (m < 60) return m + ' мин ' + (s % 60) + ' с'; return Math.floor(m / 60) + ' ч ' + (m % 60) + ' мин'; }
+
+// ---------- Зоны (многоугольники в долях кадра) ----------
+function inPoly(p, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p.y) !== (b[1] > p.y) && p.x < (b[0] - a[0]) * (p.y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function polyColumn(poly, x) {   // верх и низ многоугольника в столбце x, null — столбец мимо
+  const ys = [];
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[0] > x) !== (b[0] > x)) ys.push(a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]));
+  }
+  return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+}
+function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], k = clamp(((p.x - a[0]) * dx + (p.y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(p.x - a[0] - k * dx, p.y - a[1] - k * dy); }
+function nearPoly(p, poly, m) { if (inPoly(p, poly)) return true; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (segDist(p, poly[j], poly[i]) <= m) return true; return false; }
+function onTopOf(p, poly) {   // внутри обводки или чуть выше неё (тело лежит над матрасом)
+  if (inPoly(p, poly)) return true;
+  const c = polyColumn(poly, p.x);
+  return !!c && p.y < c[0] && c[0] - p.y <= 0.3 * (c[1] - c[0]) + 0.02;
+}
+function lowIn(p, poly) {   // в самом низу обводки или ниже: это уровень пола перед предметом, а не на нём
+  const c = polyColumn(poly, p.x);
+  return !!c && p.y > c[1] - Math.min(0.18 * (c[1] - c[0]), 0.08);
+}
+
+// ---------- Признаки одного кадра ----------
+function poseFeatures(fr, cfg, up) {
+  const L = fr.lm; if (!L) return null;
+  const W = fr.w, Ht = fr.h, thr = cfg.visThr, P = new Array(33);
+  for (let i = 0; i < 33; i++) {
+    const p = L[i]; let v = p[3];
+    if (p[0] < -0.01 || p[0] > 1.01 || p[1] < -0.01 || p[1] > 1.01) v = Math.min(v, 0.2);   // за краем кадра — не видим
+    P[i] = { x: p[0] * W, y: p[1] * Ht, v };
+  }
+  const mid = (i, j) => { const a = P[i], b = P[j]; if ((a.v >= thr) === (b.v >= thr)) return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, v: Math.max(a.v, b.v) }; return a.v >= thr ? a : b; };
+  const S = mid(11, 12), H = mid(23, 24), K = mid(25, 26), A = mid(27, 28);
+  const torsoOk = Math.max(P[11].v, P[12].v) >= thr && Math.max(P[23].v, P[24].v) >= thr;
+  const sideVis = s => Math.min(P[25 + s].v, P[27 + s].v);
+  const legsOk = Math.max(sideVis(0), sideVis(1)) >= thr;
+  const side = sideVis(0) >= sideVis(1) ? 0 : 1;
+  const torsoLen = dist2(S, H);
+  const shW = P[11].v >= thr && P[12].v >= thr ? dist2(P[11], P[12]) : 0;
+  const thigh = dist2(P[23 + side], P[25 + side]), shin = dist2(P[25 + side], P[27 + side]);
+  const angle = Math.atan2(S.x - H.x, H.y - S.y) * DEG;          // 0 — вертикально, +90 — головой вправо
+  const thighAng = Math.atan2(Math.abs(K.x - H.x), K.y - H.y) * DEG;   // 0 — бедро вниз, 90 — горизонтально
+  const knee2 = angleAt(P[23 + side], P[25 + side], P[27 + side]);
+  let knee3 = knee2, tilt3 = null, torso3 = null, hipH3 = null, thigh3 = null, hor3 = null, kneeMax = null, thighMin3 = null;
+  const Wl = fr.wl;
+  if (Wl) {
+    const m3 = (i, j) => [(Wl[i][0] + Wl[j][0]) / 2, (Wl[i][1] + Wl[j][1]) / 2, (Wl[i][2] + Wl[j][2]) / 2];
+    const hw = m3(23, 24), sw = m3(11, 12);
+    torso3 = [sw[0] - hw[0], sw[1] - hw[1], sw[2] - hw[2]];
+    tilt3 = vecAngle(torso3, up);
+    const a = Wl[23 + side], b = Wl[25 + side], c = Wl[27 + side];
+    knee3 = vecAngle([a[0] - b[0], a[1] - b[1], a[2] - b[2]], [c[0] - b[0], c[1] - b[1], c[2] - b[2]]);
+    // высота таза над стопами и наклон бедра «в объёме»: не обманываются перспективой, когда ноги вытянуты к камере
+    const len = Math.hypot(torso3[0], torso3[1], torso3[2]);
+    if (legsOk && len > 0.15) {
+      const d = [hw[0] - c[0], hw[1] - c[1], hw[2] - c[2]], h = d[0] * up[0] + d[1] * up[1] + d[2] * up[2];
+      hipH3 = h / len;
+      hor3 = Math.hypot(d[0] - h * up[0], d[1] - h * up[1], d[2] - h * up[2]) / len;
+      thigh3 = vecAngle([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [-up[0], -up[1], -up[2]]);
+    }
+    for (let s = 0; s < 2; s++) {   // по обеим видимым ногам: при ходьбе они никогда не согнуты одновременно
+      if (sideVis(s) < thr) continue;
+      const h = Wl[23 + s], k = Wl[25 + s], an = Wl[27 + s];
+      const bend = vecAngle([h[0] - k[0], h[1] - k[1], h[2] - k[2]], [an[0] - k[0], an[1] - k[1], an[2] - k[2]]);
+      const lift = vecAngle([k[0] - h[0], k[1] - h[1], k[2] - h[2]], [-up[0], -up[1], -up[2]]);
+      kneeMax = kneeMax == null ? bend : Math.max(kneeMax, bend);
+      thighMin3 = thighMin3 == null ? lift : Math.min(thighMin3, lift);
+    }
+  }
+  const Bn = Math.max(torsoLen, 1.2 * shW, legsOk ? 0.6 * (thigh + shin) : 0, 1);
+  const torsoVis = (Math.max(P[11].v, P[12].v) + Math.max(P[23].v, P[24].v)) / 2;
+  const n = p => ({ x: p.x / W, y: p.y / Ht });
+  return { P, S, H, K, A, nS: n(S), nH: n(H), nK: n(K), nA: n(A), torsoOk, legsOk, side, torsoLen, shW, thigh, shin, angle, tilt: Math.abs(angle), tilt3, torso3, hipH3, thigh3, hor3, kneeMax, thighMin3, knee2, knee3, thighAng, Bn, torsoVis };
+}
+function zoneInfo(f, Z, cfg) {
+  const z = { bedSit: false, bedLie: false, chair: false, door: false, front: false };
+  const S = f.nS, H = f.nH, K = f.nK, A = f.nA;
+  if (Z.bed) {
+    z.bedSit = onTopOf(H, Z.bed) && !lowIn(H, Z.bed);
+    z.bedLie = onTopOf(H, Z.bed) && (onTopOf(S, Z.bed) || (f.legsOk && onTopOf(K, Z.bed))) && !lowIn(H, Z.bed) && !lowIn(S, Z.bed) && !(f.legsOk && lowIn(K, Z.bed));
+    z.front = !z.bedSit && (inPoly(H, Z.bed) || inPoly(S, Z.bed));
+  }
+  if (Z.chair) z.chair = onTopOf(H, Z.chair) && !lowIn(H, Z.chair);
+  if (Z.door) z.door = [H, S, f.legsOk ? A : H].some(p => nearPoly(p, Z.door, cfg.doorMargin));
+  return z;
+}
+
+// ---------- Поворот кадра, чтобы лежащий для нейросети стоял вертикально ----------
+class RotAssist {
+  constructor() { this.reset(); }
+  reset() { this.rot = 0; this.want = 0; this.n = 0; this.miss = 0; this.k = 0; }
+  update(angle) {   // angle — наклон туловища в исходном кадре (со знаком) или null, если человека нет
+    if (angle != null) {
+      this.miss = 0;
+      const a = Math.abs(angle);
+      let w = this.rot;
+      if (a > 135) w = 180; else if (a > 60) w = angle > 0 ? 270 : 90; else if (a < 40) w = 0;
+      if (w !== this.want) { this.want = w; this.n = 1; } else this.n++;
+      if (this.want !== this.rot && this.n >= 3) this.rot = this.want;
+    } else if (++this.miss >= 4 && this.miss % 3 === 1) {   // потеряли — пробуем повороты по кругу
+      const seq = [0, 270, 90, 180];
+      this.k = (seq.indexOf(this.rot) + 1) % 4; this.rot = seq[this.k]; this.want = this.rot; this.n = 0;
+    }
+    return this.rot;
+  }
+}
+
+// ---------- Анализ ----------
+const MOVE_IDX = [0, 7, 8, 11, 12, 13, 14, 15, 16, 25, 26, 27, 28];
+const MOVE_GROUPS = [['голова', [0, 1, 2]], ['плечи', [3, 4]], ['руки', [5, 6, 7, 8]], ['ноги', [9, 10, 11, 12]]];
+const FALL_TEXT = { fall: 'упал', slide: 'сполз на пол', floor: 'лежит на полу', lost: 'упал? пропал из вида' };
+const PLAQUE_NAME = { pos: 'Положение', fall: 'Падение и равновесие', imm: 'Неподвижность' };
+
+class Analyzer {
+  constructor(cfg) { this.cfg = cfg; this.zones = {}; this.reset(); }
+  reset() { this.soft(); this.latch = {}; this.ackInfo = null; this.events = []; this.prevKey = {}; this.episode = 0; }
+  soft() {   // забыть временную историю (перемотка, долгий разрыв); красные тревоги остаются
+    this.hist = []; this.Bref = 0; this.up = [0, -1, 0]; this.upN = 0;
+    this.lastT = null; this.lastSeen = null; this.lastF = null; this.lastZ = null; this.startT = null;
+    this.posC = { st: null, where: '', cand: null, t0: 0, n: 0, checks: null, recent: [], okT: -1e9, nullT: null };
+    this.upStand = 0;
+    this.drop = null; this.dropSeq = 0; this.floorSince = null; this.floorGapT = null; this.upT = null;
+    this.swayT = -1e9; this.wallSince = null; this.wallT = -1e9;
+    this.lastMoveT = null; this.poseRef = null; this.poseSince = null; this.poseChangeT = null;
+    this.slumpSince = null; this.slumpOkT = null; this.badUntil = 0; this.lyingBadSince = null;
+  }
+  reposSec() { const c = this.cfg; return c.reposHours * 3600 / (c.demo ? c.demoFactor : 1); }
+  ack(t) {
+    const had = Object.keys(this.latch).length > 0;
+    this.latch = {}; this.ackInfo = { t, episode: this.episode, until: t + this.cfg.ackPause };
+    if (had) this.events.push({ t, wall: Date.now(), plaque: 'Общая', color: 'ack', text: 'нажато «Проверено»' });
+  }
+  at(t, maxAge) {   // последний отсчёт истории не позже t (и не старее t − maxAge)
+    for (let i = this.hist.length - 1; i >= 0; i--) { const h = this.hist[i]; if (h.t <= t) return t - h.t <= maxAge ? h : null; }
+    return null;
+  }
+  win(t, sec) { let i = this.hist.length; while (i > 0 && this.hist[i - 1].t >= t - sec) i--; return this.hist.slice(i); }
+
+  classify(f, Z, B, moving, dropped) {
+    const c = this.cfg, T = f.tilt;
+    // лежит вдоль оси камеры: на экране туловище короткое и «вертикальное», а в объёме — горизонтальное
+    const along = f.tilt3 != null && f.torsoLen < 0.65 * B && (f.hipH3 == null || f.hipH3 < 0.9)
+      && (this.upN >= 15 ? f.tilt3 > c.tiltLie + 8 : dropped && f.tilt3 > c.tiltLie - 5);
+    const hor = T > c.tiltLie || along;
+    const upr = !hor && T < c.tiltUp;
+    const hipH = f.legsOk ? (f.A.y - f.H.y) / B : null;
+    const shinV = f.legsOk ? (f.A.y - f.K.y) / B : null;
+    const thighR = f.thigh / B;
+    const hip3 = f.legsOk ? f.hipH3 : null, th3 = f.legsOk ? f.thigh3 : null;
+    const kneeStraight = f.legsOk && (f.knee3 > c.kneeStraight || (f.knee2 > 165 && f.knee3 > c.kneeStraight - 12)) && f.thighAng < 40 && thighR > 0.55 && (th3 == null || th3 < 50);
+    const kneeBent = f.legsOk && (f.knee3 < c.kneeBent || f.thighAng > 50 || thighR < 0.45 || (th3 != null && th3 > 55));
+    const seat = Z.chair || Z.bedSit;
+    const hipHigh = hipH != null && hipH > c.hipStand && (hip3 == null || hip3 > c.hipStand - 0.05);
+    const squat = f.legsOk && f.knee3 < 80 && T < 45 && Math.abs(f.A.x - f.H.x) < 0.55 * B && shinV > 0.3 && (f.hor3 == null || f.hor3 < 0.55);   // присел на корточки
+    const low2 = hipH != null && (hipH < c.hipFloor || (shinV < 0.35 && hipH < 0.75 && !seat));
+    const low3 = hip3 != null && hip3 < c.hipFloor && !seat && (hipH == null || hipH < 1.1);
+    const hipLow = !squat && (low2 || low3);
+    // колени согнуты и бедро «лежит» — человек сидит, как бы высоко из-за перспективы ни казался таз (край высокой кровати лицом к камере)
+    const bentSit = f.legsOk && kneeBent && !kneeStraight && (f.kneeMax != null ? f.kneeMax < c.kneeBent && f.thighMin3 > 35 : f.knee3 < c.kneeBent && (f.thighAng > 45 || thighR < 0.45));
+    const legsFlat = f.legsOk && (f.thighAng > 45 || Math.abs(f.A.y - f.H.y) < 0.9 * B);
+    let st = null, where = '';
+    if (hor) {
+      if (hipH != null && hipH > 1.05 && !along && f.thighAng < 35 && !bentSit && (hip3 == null || hip3 > 1.1)) st = 'stand';   // нагнулся на прямых ногах — не «лежит»
+      else if (Z.chair && !Z.bedLie && hipH != null && hipH > c.hipFloor && !along && T < 100) { st = 'sit'; where = 'chair'; }   // свесился на стуле
+      else { st = 'lie'; where = Z.bedLie ? 'bed' : 'floor'; }
+    } else if (hipLow) { st = 'sit'; where = 'floor'; }
+    else if (!f.legsOk && !(c.blanket && Z.bedSit)) st = null;   // ног не видно: сидит или стоит — честно не сказать
+    else if (seat && (!hipHigh || bentSit) && (kneeBent || !kneeStraight)) { st = 'sit'; where = Z.chair ? 'chair' : 'bed'; }
+    else if (!bentSit && (hipHigh || (kneeStraight && (hipH == null || hipH > 1.0)))) st = 'stand';
+    else if (kneeBent || hipH != null) { st = 'sit'; where = Z.chair ? 'chair' : (Z.bedSit ? 'bed' : ''); }
+    if (st === 'stand' && moving && !hor) st = 'walk';
+    const checks = {
+      tilt: st === 'lie' ? hor : (st === 'sit' ? T < c.tiltLie : upr),
+      knee: st === 'lie' ? legsFlat : (st === 'sit' ? kneeBent : kneeStraight),
+      hip: st === 'lie' ? (hip3 != null ? hip3 < 0.9 : hipH != null && hipH < 1.0) : (st === 'sit' ? (hipH != null && !hipHigh) : hipHigh),
+      zone: st === 'lie' || st === 'sit' ? where !== '' : !Z.bedSit,
+      step: st === 'walk'
+    };
+    const n = (checks.tilt ? 1 : 0) + (checks.knee ? 1 : 0) + (checks.hip ? 1 : 0) + (checks.zone ? 1 : 0);
+    if (n < 2) st = null;   // одной проверки мало
+    return { st, where, checks, hor, hipH, along };
+  }
+
+  confirm(cls, t) {
+    const p = this.posC, c = this.cfg, key = cls.st ? cls.st + '|' + cls.where : '';
+    const adopt = x => { p.st = x.st; p.where = x.where; p.checks = x.checks; p.okT = t; };
+    p.recent.push({ t, key, cls });
+    while (p.recent[0].t < t - 2) p.recent.shift();
+    if (!key) {
+      p.n = 0; p.cand = null;
+      if (p.nullT == null) p.nullT = t; else if (t - p.nullT > 3) p.st = null;   // долго не разобрать — старое положение не показываем
+    } else {
+      p.nullT = null;
+      if (key !== p.cand) { p.cand = key; p.t0 = t; p.n = 1; } else p.n++;
+      if (p.n >= c.confirmN && t - p.t0 >= c.confirmSec - 1e-6) adopt(cls);
+      else if (p.st === cls.st && p.where === cls.where) p.checks = cls.checks;
+    }
+    // ответ «дребезжит» на границе порогов и подряд не набирается: берём явное большинство за 2 с
+    if (t - p.okT > 2 && t - p.recent[0].t >= 1.5) {
+      const count = {};
+      for (const r of p.recent) if (r.key) count[r.key] = (count[r.key] || 0) + 1;
+      const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+      if (top && count[top] >= 0.65 * p.recent.length && count[top] >= 2 * c.confirmN) adopt(p.recent.filter(r => r.key === top).pop().cls);
+    }
+  }
+
+  step(fr) {
+    const c = this.cfg, t = fr.t;
+    if (this.lastT != null && (t < this.lastT - 0.05 || t - this.lastT > 4)) this.soft();
+    const dt = this.lastT == null ? 0.07 : Math.max(0.001, t - this.lastT);
+    if (this.startT == null) this.startT = t;
+    this.lastT = t;
+    const f = poseFeatures(fr, c, this.up);
+    const seen = !!(f && f.torsoOk);
+    const Z = seen ? zoneInfo(f, this.zones, c) : null;
+    let cls = null, floorNow = false, sway = false, wall = false, rec = null;
+
+    if (seen) {
+      const gap = this.lastSeen == null ? 1e9 : t - this.lastSeen;
+      if (gap < 0.35 && this.Bref && dist2(f.H, this.lastF.H) > 1.8 * this.Bref) this.badUntil = t + 0.8;   // «прыжок» скелета
+      if (gap > 30) { this.poseRef = null; this.lastMoveT = null; }
+      if (gap > c.lostSec) { this.posC.st = null; this.posC.cand = null; this.posC.recent = []; this.lastMoveT = null; }
+      if (!this.Bref || (f.tilt < 40 && (f.Bn > 1.7 * this.Bref || f.Bn < 0.6 * this.Bref) && gap > 1)) this.Bref = f.Bn;
+      else if (f.tilt < 50) this.Bref += (f.Bn - this.Bref) * Math.min(1, dt / 1.5);
+      this.lastSeen = t; this.lastF = f; this.lastZ = Z;
+      const B = this.Bref;
+      const pts = MOVE_IDX.map(i => [f.P[i].x, f.P[i].y, f.P[i].v]);
+      rec = {
+        t, Hx: f.H.x, Hy: f.H.y, Sx: f.S.x, B, Bn: f.Bn, angle: f.angle, tilt: f.tilt,
+        hipH: f.legsOk ? (f.A.y - f.H.y) / B : null,
+        ankD: f.legsOk && f.P[27].v >= c.visThr && f.P[28].v >= c.visThr ? (f.P[27].y - f.P[28].y) / B : null,
+        shW: f.shW / B, knee: f.legsOk ? f.knee3 : null, legs: f.legsOk, torsoVis: f.torsoVis, pts, floor: false
+      };
+      this.hist.push(rec);
+      while (this.hist.length && this.hist[0].t < t - 40) this.hist.shift();
+
+      // движение таза: вниз (падение) и вообще (ходьба)
+      const pv = this.at(t - 0.25, 0.5);
+      const vy = pv ? (rec.Hy - pv.Hy) / pv.B / (t - pv.t) : 0;
+      let moving = false;
+      const p1 = this.at(t - 1.0, 0.45);
+      if (p1) {
+        const sp = Math.hypot(rec.Hx - p1.Hx, rec.Hy - p1.Hy) / B / (t - p1.t);
+        const bNow = median(this.win(t, 0.4).map(h => h.Bn)), bOld = median(this.win(t, 1.4).filter(h => h.t <= t - 1.0).map(h => h.Bn));
+        const scale = bOld ? Math.abs(bNow - bOld) / B : 0;
+        const ank = this.win(t, 1.6).map(h => h.ankD).filter(v => v != null);
+        moving = sp > c.walkSpeed || (scale > 0.14 && sp > 0.15) || (ank.length > 8 && reversals(ank, 0.1) >= 2 && sp > 0.15);
+      }
+
+      cls = this.classify(f, Z, B, moving, !!(this.drop && t - this.drop.t < 3));
+      this.confirm(cls, t);
+      floorNow = !!cls.st && cls.where === 'floor' && (cls.st === 'lie' || cls.st === 'sit');
+      rec.floor = floorNow;
+
+      // калибровка «вертикали» по стоящему человеку (компенсирует наклон телефона в 3D-точках)
+      if (f.torso3 && f.tilt < 10 && !floorNow && !cls.hor) {
+        const standing = f.legsOk && f.knee3 > 160 && rec.hipH > 1.3;
+        if (standing || (this.upStand < 15 && f.torsoLen > 0.8 * B)) {
+          const a = norm3(f.torso3), k = standing ? (this.upStand < 15 ? 0.2 : 0.03) : 0.04;
+          this.up = norm3([this.up[0] * (1 - k) + a[0] * k, this.up[1] * (1 - k) + a[1] * k, this.up[2] * (1 - k) + a[2] * k]);
+          this.upN++;
+          if (standing) this.upStand++;
+        }
+      }
+
+      // был ли человек «не на полу» и был ли рывок вниз
+      const elevated = !floorNow && (rec.hipH != null ? rec.hipH > 0.6 : f.tilt < 50);
+      const wasElev = pv && !pv.floor && (pv.hipH != null ? pv.hipH > 0.6 : pv.tilt < 50);
+      if (vy > c.dropSpeed && wasElev) {
+        if (!this.drop || t - this.drop.t > 1.5) this.drop = { id: ++this.dropSeq, t, v: vy, tilt: false };
+        else { this.drop.v = Math.max(this.drop.v, vy); this.drop.t = t; }
+      }
+      // наклон во время рывка: либо уже большой, либо быстро растёт (при низком FPS последний кадр перед пропажей ещё не «лежачий»)
+      if (this.drop && (f.tilt > c.fallTilt || (pv && f.tilt > c.fallTilt - 15 && f.tilt - pv.tilt > 25))) this.drop.tilt = true;
+      if (this.drop && t - this.drop.t > 6 && !floorNow) this.drop = null;
+      if (elevated) this.upT = t;
+      if (floorNow) {
+        if (this.floorSince == null) { this.floorSince = t; this.episode++; }
+        this.floorGapT = null;
+      } else if (this.floorSince != null) {
+        if (this.floorGapT == null) this.floorGapT = t;
+        if (t - this.floorGapT > 1.0) { this.floorSince = null; this.floorGapT = null; }
+      }
+
+      // равновесие: качание туловища
+      const standing = (this.posC.st === 'stand' || this.posC.st === 'walk') && f.tilt < 45;
+      if (standing) {
+        const w = this.win(t, c.swayWin);
+        if (w.length >= 10 && t - w[0].t >= 0.6 * c.swayWin) {
+          const a = w.map((h, i) => {   // среднее за ±0,15 с: дрожание точек не должно выглядеть качанием
+            let sum = h.angle, n = 1;
+            for (let j = i - 1; j >= 0 && h.t - w[j].t <= 0.16; j--) { sum += w[j].angle; n++; }
+            for (let j = i + 1; j < w.length && w[j].t - h.t <= 0.16; j++) { sum += w[j].angle; n++; }
+            return sum / n;
+          });
+          const raw = w.map(h => h.angle);
+          const jit = median(raw.slice(1, -1).map((v, i) => Math.abs(v - (raw[i] + raw[i + 2]) / 2))) / 0.83;   // шум точек, ° (плавное качание сюда не попадает)
+          const need = Math.max(c.swayDeg, 3 * jit);
+          if (Math.max(...a) - Math.min(...a) >= need && reversals(a, need * 0.4) >= c.swayRev) this.swayT = t;
+        }
+      }
+      sway = t - this.swayT < 2;
+
+      // равновесие: рука у стены
+      let hand = false;
+      if (this.posC.st !== 'sit' && this.posC.st !== 'lie' && f.tilt < 55 && !floorNow) {
+        for (let s = 0; s < 2; s++) {
+          const sh = f.P[11 + s], el = f.P[13 + s], wr = f.P[15 + s];
+          if (wr.v < c.visThr || sh.v < c.visThr) continue;
+          const ext = dist2(sh, wr) / B;
+          const w = this.win(t, 0.8), k = 7 + s;
+          if (w.length < 5 || t - w[0].t < 0.55) continue;
+          const mx = median(w.map(h => h.pts[k][0])), my = median(w.map(h => h.pts[k][1]));
+          if (quantile(w.map(h => Math.hypot(h.pts[k][0] - mx, h.pts[k][1] - my)), 0.9) > 0.18 * B) continue;   // кисть должна стоять на месте
+          if (this.zones.wall) { if (ext > 0.6 && inPoly({ x: wr.x / fr.w, y: wr.y / fr.h }, this.zones.wall)) hand = true; }
+          else if (ext > c.wallArm && angleAt(sh, el, wr) > 135 && wr.y > sh.y - 0.5 * B && wr.y < f.H.y + 0.2 * B
+            && Math.abs(wr.x - sh.x) > 0.55 * B && f.tilt >= 6 && Math.sign(f.angle) === Math.sign(wr.x - f.S.x)) hand = true;
+        }
+      }
+      if (hand) { if (this.wallSince == null) this.wallSince = t; if (t - this.wallSince >= c.wallSec) this.wallT = t; }
+      else this.wallSince = null;
+      wall = t - this.wallT < 1.5;
+    } else {
+      this.posC.n = 0; this.posC.cand = null;
+    }
+
+    const since = this.lastSeen == null ? Infinity : t - this.lastSeen;
+    const blind = !seen && (since > c.blindSec);
+    const lost = !seen && (since >= c.lostSec);
+    const atDoor = !!(this.lastZ && this.lastZ.door);
+    if (lost) { this.posC.st = null; this.slumpSince = null; this.floorGapT = null; }
+
+    // --- неподвижность: что двигалось за последние stillWin секунд
+    const moves = [false, false, false, false];
+    if (seen) {
+      const w = this.win(t, c.stillWin), B = this.Bref;
+      if (w.length >= 5) {
+        const d2 = [];   // дрожание точек (вторая разность: плавное движение в неё почти не попадает) — движением его не считаем
+        for (const k of [0, 3, 4, 7, 8, 9, 10, 11, 12]) for (let i = 1; i < w.length - 1; i += 2) {
+          const a = w[i - 1].pts[k], b = w[i].pts[k], d = w[i + 1].pts[k];
+          if (b[2] >= c.visThr) d2.push(Math.hypot(b[0] - (a[0] + d[0]) / 2, b[1] - (a[1] + d[1]) / 2));
+        }
+        const thr = Math.max(c.moveThr * B, 1.7 * median(d2));
+        MOVE_GROUPS.forEach(([, ids], g) => {
+          for (const k of ids) {
+            const vis = w.filter(h => h.pts[k][2] >= c.visThr);
+            if (vis.length < Math.max(5, 0.6 * w.length)) continue;
+            const xs = [], ys = [];
+            for (let i = 0; i < vis.length; i++) {   // медиана по трём соседним кадрам гасит одиночные дрожания
+              const a = vis[Math.max(0, i - 1)].pts[k], b = vis[i].pts[k], d = vis[Math.min(vis.length - 1, i + 1)].pts[k];
+              xs.push(median([a[0], b[0], d[0]])); ys.push(median([a[1], b[1], d[1]]));
+            }
+            const mx = median(xs), my = median(ys);
+            if (quantile(xs.map((x, i) => Math.hypot(x - mx, ys[i] - my)), 0.9) > thr) { moves[g] = true; break; }
+          }
+        });
+      }
+      if (moves.some(Boolean) || this.lastMoveT == null) this.lastMoveT = t;
+
+      // --- поза (для «сменить позу»): медианы за 3 с против опорной позы
+      const w3 = this.win(t, 3);
+      const kn = w3.map(h => h.knee).filter(v => v != null);
+      const cur = { angle: median(w3.map(h => h.angle)), shW: median(w3.map(h => h.shW)), Hx: median(w3.map(h => h.Hx)), Hy: median(w3.map(h => h.Hy)), knee: kn.length > w3.length / 2 ? median(kn) : null };
+      const R = this.poseRef;
+      if (!R) { this.poseRef = cur; this.poseSince = t; this.poseChangeT = null; }
+      else {
+        const changed = angDiff(cur.angle, R.angle) > 25 || Math.abs(cur.shW - R.shW) > 0.3 || Math.hypot(cur.Hx - R.Hx, cur.Hy - R.Hy) > 0.7 * B || (cur.knee != null && R.knee != null && Math.abs(cur.knee - R.knee) > 50);
+        if (!changed) this.poseChangeT = null;
+        else if (this.poseChangeT == null) this.poseChangeT = t;
+        else if (t - this.poseChangeT >= 2) { this.poseRef = cur; this.poseSince = this.poseChangeT; this.poseChangeT = null; }
+      }
+    }
+    const stillFor = this.lastMoveT == null ? 0 : t - this.lastMoveT;
+    const still = seen && stillFor >= c.stillWin - 0.2;
+    const p = this.posC;
+
+    // --- свесился на стуле
+    let slump = false;
+    if (seen && p.st === 'sit' && p.where === 'chair') {
+      const nose = f.P[0];
+      const bad = f.tilt > c.slumpTilt || (nose.v >= c.visThr && nose.y > f.S.y - 0.15 * this.Bref) || f.torsoLen < 0.6 * this.Bref;
+      if (bad) { if (this.slumpSince == null) this.slumpSince = t; this.slumpOkT = null; }
+      else if (this.slumpSince != null) { if (this.slumpOkT == null) this.slumpOkT = t; if (t - this.slumpOkT > 1.5) this.slumpSince = null; }
+      slump = this.slumpSince != null && t - this.slumpSince >= c.slumpSec;
+    } else if (seen) this.slumpSince = null;
+
+    // --- падение, сползание, пол
+    let fallKind = null, floorConfirmed = false, pending = false;
+    const floorDur = this.floorSince == null ? 0 : t - this.floorSince;
+    const recentDrop = this.drop && (this.floorSince == null ? t - this.drop.t < 3 : Math.abs(this.floorSince - this.drop.t) < 2.5);
+    if (floorNow) {
+      const fastTilt = f.tilt > 60 && this.hist.some(h => h.t > this.floorSince - 1.2 && h.t <= this.floorSince + 0.2 && h.tilt < 30 && !h.floor);
+      const wasUp = this.upT != null && this.floorSince - this.upT < c.slideBack;
+      if ((recentDrop || fastTilt) && wasUp) { if (floorDur >= c.fallSec) fallKind = 'fall'; else pending = true; }
+      else if (wasUp) { if (floorDur >= c.slideSec) fallKind = 'slide'; else pending = true; }
+      else if (floorDur >= c.floorSec) fallKind = 'floor';
+      else pending = true;
+      floorConfirmed = floorDur >= c.floorSec || fallKind != null;
+    }
+    let lostAfterDrop = false;
+    if (lost && !atDoor && this.drop && this.lastSeen - this.drop.t < 1.0) {
+      if (this.drop.tilt) { fallKind = 'lost'; if (this.drop.ep == null) this.drop.ep = ++this.episode; }
+      else lostAfterDrop = true;
+    }
+    const suppressed = !!(this.ackInfo && this.ackInfo.episode === this.episode && t < this.ackInfo.until);
+    if (fallKind && !suppressed && !this.latch.fall) this.latch.fall = { kind: fallKind, t, text: FALL_TEXT[fallKind] };
+    if (floorConfirmed && !suppressed && !this.latch.imm) this.latch.imm = { kind: 'floor', t, text: 'на полу' };
+
+    // --- почему «не вижу»
+    const w1 = seen ? this.win(t, 1) : [];
+    const legsFrac = w1.length ? w1.filter(h => h.legs).length / w1.length : 0;
+    const onBedNow = seen && (p.where === 'bed' || Z.bedLie);
+    let grey = null;
+    if (lost) grey = this.lastSeen != null && atDoor ? 'пациент вышел' : 'не вижу пациента';
+    else if (blind) grey = f ? 'не вижу туловище' : 'не вижу пациента';
+    else if (seen && legsFrac < 0.5 && !(c.blanket && onBedNow)) grey = 'не вижу ног';
+    else if (t < this.badUntil || (w1.length && median(w1.map(h => h.torsoVis)) < c.visThr + 0.1)) grey = 'точки ненадёжны';
+    else if (fr.fps != null && fr.fps < c.minFps) grey = 'мало FPS (' + Math.round(fr.fps) + ')';
+    else if (!p.st && (t - this.startT < 1.5 || seen)) grey = 'набираю данные';
+
+    // --- плашка 1: положение
+    let posState = p.st, posWhere = p.where;
+    if (lost) { posState = this.lastSeen != null && atDoor ? 'out' : 'unseen'; posWhere = ''; }
+    const WH = { bed: 'на кровати', chair: 'на стуле', floor: 'на полу', '': '' };
+    const posWord = { stand: 'стоит', sit: 'сидит', walk: 'идёт', lie: 'лежит', out: 'вышел', unseen: 'не вижу' };
+    const ch = p.checks || { tilt: false, knee: false, hip: false, zone: false, step: false };
+    const posDots = [['наклон', ch.tilt], ['колени', ch.knee], ['таз', ch.hip], ['зона', ch.zone]];
+    if (posState === 'walk') posDots.push(['шаг', ch.step]);
+    if (posState === 'out' || posState === 'unseen' || !seen) posDots.forEach(d => { d[1] = false; });
+    const pos = {
+      state: posState, where: posWhere,
+      text: posState ? posWord[posState] + (posWhere ? ' ' + WH[posWhere] : '') : '…',
+      color: posState === 'out' || posState === 'unseen' || !posState ? 'grey' : (grey ? 'grey' : (posWhere === 'floor' ? 'warn' : 'ok')),
+      note: posState === 'out' ? 'пропал у двери' : (posState === 'unseen' ? (this.lastSeen == null ? 'в кадре никого' : 'пропал не у двери') : (grey || (Z && Z.front && posState === 'stand' ? 'перед кроватью' : ''))),
+      dots: posDots
+    };
+
+    // --- плашка 2: падение и равновесие
+    const fallDots = [['скорость таза', !!recentDrop], ['наклон', !!(seen && f.tilt > c.fallTilt)], ['на полу', floorNow], ['качание', sway], ['рука у стены', wall]];
+    let fall;
+    if (this.latch.fall) fall = { color: 'bad', kind: this.latch.fall.kind, text: this.latch.fall.text, note: floorNow ? 'всё ещё на полу' : 'нажмите «Проверено» после осмотра' };
+    else if (suppressed && (floorNow || fallKind)) fall = { color: 'warn', kind: null, text: 'на полу', note: 'отмечено «Проверено», тревога вернётся через ' + Math.ceil(this.ackInfo.until - t) + ' с' };
+    else if (pending && recentDrop) fall = { color: 'warn', kind: null, text: 'резкое движение вниз', note: 'проверяю, не падение ли' };
+    else if (lostAfterDrop) fall = { color: 'warn', kind: null, text: 'пропал после рывка вниз', note: 'проверьте пациента' };
+    else if (sway) fall = { color: 'warn', kind: null, text: 'шатается', note: wall ? 'и опирается рукой' : '' };
+    else if (wall) fall = { color: 'warn', kind: null, text: 'опирается', note: 'рука у стены или опоры' };
+    else if (grey) fall = { color: 'grey', kind: null, text: 'не вижу', note: grey };
+    else fall = { color: 'ok', kind: null, text: p.st === 'lie' || p.st === 'sit' ? 'падения нет' : 'равновесие в норме', note: '' };
+    fall.sway = sway; fall.wall = wall; fall.dots = fallDots;
+
+    // --- плашка 3: неподвижность
+    const poseFor = this.poseSince == null ? 0 : t - this.poseSince;
+    const resting = (p.st === 'lie' || p.st === 'sit') && (p.where === 'bed' || p.where === 'chair');
+    const repos = seen && resting && poseFor >= this.reposSec();
+    const immDots = MOVE_GROUPS.map(([nm], g) => [nm, moves[g]]);
+    let imm;
+    if (this.latch.imm) imm = { color: 'bad', kind: 'floor', text: 'на полу', note: floorNow ? (still ? 'не двигается ' + durStr(stillFor) : 'двигается') : 'был на полу — нажмите «Проверено»' };
+    else if (suppressed && floorNow) imm = { color: 'warn', kind: 'floor', text: 'на полу', note: 'отмечено «Проверено»' };
+    else if (slump) imm = { color: 'warn', kind: 'slump', text: 'сильно свесился', note: 'на стуле ' + durStr(t - this.slumpSince) };
+    else if (repos) imm = { color: 'warn', kind: 'repos', text: 'сменить позу', note: 'в одной позе ' + durStr(c.demo ? poseFor * c.demoFactor : poseFor) };
+    else if (grey) imm = { color: 'grey', kind: null, text: 'не вижу', note: grey };
+    else if (!still) imm = { color: 'ok', kind: null, text: 'двигается', note: '' };
+    else imm = { color: 'ok', kind: null, text: 'неподвижен ' + durStr(stillFor), note: p.where === 'bed' ? 'на кровати это норма' : (p.where === 'chair' ? 'сидит спокойно' : 'стоит спокойно') };
+    imm.still = still; imm.stillFor = stillFor; imm.poseFor = poseFor; imm.dots = immDots;
+
+    // --- общая плашка: самый тревожный цвет и причина
+    const list = [['fall', fall], ['imm', imm], ['pos', pos]];
+    const pick = col => list.find(([, o]) => o.color === col);
+    let overall;
+    const bad = pick('bad'), warn = pick('warn'), gr = pick('grey');
+    if (bad) overall = { color: 'bad', title: 'ТРЕВОГА', reason: PLAQUE_NAME[bad[0]] + ': ' + bad[1].text };
+    else if (warn) overall = { color: 'warn', title: 'ВНИМАНИЕ', reason: PLAQUE_NAME[warn[0]] + ': ' + (warn[0] === 'imm' && warn[1].kind === 'repos' ? 'пора сменить позу' : warn[1].text) };
+    else if (gr) overall = { color: 'grey', title: 'НЕ ВИЖУ', reason: grey || (pos.state === 'out' ? 'пациент вышел' : (pos.state === 'unseen' ? 'не вижу пациента' : 'набираю данные')) };
+    else overall = { color: 'ok', title: 'СПОКОЙНО', reason: pos.text };
+
+    // --- подсказка: лежащего видно плохо
+    const lyingLikely = seen ? (f.tilt > 55 || p.where === 'bed' || (cls && cls.along)) : !!(this.lastF && this.lastZ && (this.lastZ.bedSit || this.lastF.tilt > 55) && !this.lastZ.door);
+    const poor = lyingLikely && (lost || (seen && (legsFrac < 0.5 || f.torsoVis < 0.7)));
+    if (poor) { if (this.lyingBadSince == null) this.lyingBadSince = t; } else this.lyingBadSince = null;
+    const lyingPoor = this.lyingBadSince != null && t - this.lyingBadSince >= 3;
+
+    // --- журнал изменений
+    for (const [key, o] of list) {
+      const k = o.color + '|' + (key === 'imm' && o.kind == null && o.color === 'ok' ? (still ? 'still' : 'move') : o.text);
+      if (this.prevKey[key] !== k) { this.prevKey[key] = k; this.events.push({ t, wall: Date.now(), plaque: PLAQUE_NAME[key], color: o.color, text: o.text + (o.note && key !== 'imm' ? ' (' + o.note + ')' : '') }); }
+    }
+    if (this.events.length > 5000) this.events.splice(0, this.events.length - 5000);
+
+    return {
+      t, seen, found: !!f, pos, fall, imm, overall, hint: { lyingPoor },
+      latched: !!(this.latch.fall || this.latch.imm), tilt: seen ? f.tilt : null, legsOk: seen ? f.legsOk : false
+    };
+  }
+}
+
+// ---------- Режим теста: «что было на самом деле» против «что распознано» ----------
+const TEST_KEYS = [['stand', 'Стою'], ['sit', 'Сижу'], ['walk', 'Иду'], ['lie', 'Лежу'], ['out', 'Вышел'], ['fall', 'Упал'], ['slide', 'Сполз'], ['sway', 'Шатаюсь'], ['wall', 'Опираюсь'], ['still', 'Не двигаюсь'], ['slump', 'Свесился'], ['floor', 'На полу']];
+function testHit(key, o) {
+  switch (key) {
+    case 'stand': case 'sit': case 'walk': case 'lie': case 'out': return o.pos.state === key;
+    case 'fall': return o.fall.color === 'bad' && (o.fall.kind === 'fall' || o.fall.kind === 'lost');
+    case 'slide': return o.fall.color === 'bad' && o.fall.kind === 'slide';
+    case 'sway': return !!o.fall.sway;
+    case 'wall': return !!o.fall.wall;
+    case 'still': return !!o.imm.still;
+    case 'slump': return o.imm.kind === 'slump';
+    case 'floor': return o.imm.kind === 'floor';
+  }
+  return false;
+}
+function testDesc(key, o) {
+  if (key === 'fall' || key === 'slide' || key === 'sway' || key === 'wall') return o.fall.text;
+  if (key === 'still' || key === 'slump' || key === 'floor') return o.imm.color === 'ok' && o.imm.still ? 'неподвижен' : o.imm.text;
+  return o.pos.text;
+}
+class Tester {
+  constructor(cfg) { this.cfg = cfg; this.reset(); }
+  reset() { this.marks = []; this.onset = {}; this.seq = 0; this.last = null; }
+  jump() { this.onset = {}; this.last = null; }   // перемотка
+  add(key, t) {
+    const m = { n: ++this.seq, key, label: TEST_KEYS.find(k => k[0] === key)[1], t, pending: true, ok: false, delay: null, got: '', note: '', seen: {}, color: this.last ? this.last.overall.color : '' };
+    const on = this.onset[key];
+    if (on != null && this.last && Math.abs(this.last.t - t) < 3) {   // распознано ещё до отметки
+      m.pending = false; m.ok = true; m.got = testDesc(key, this.last);
+      if (t - on <= 5) m.delay = on - t; else { m.delay = 0; m.note = 'горело ещё до отметки'; }
+    }
+    this.marks.push(m);
+    return m;
+  }
+  update(o) {
+    this.last = o;
+    for (const [k] of TEST_KEYS) { if (testHit(k, o)) { if (this.onset[k] == null) this.onset[k] = o.t; } else delete this.onset[k]; }
+    let changed = false;
+    for (const m of this.marks) {
+      if (!m.pending || o.t < m.t - 0.5) continue;
+      if (testHit(m.key, o)) { m.pending = false; m.ok = true; m.delay = o.t - m.t; m.got = testDesc(m.key, o); m.color = o.overall.color; changed = true; continue; }
+      const d = testDesc(m.key, o); m.seen[d] = (m.seen[d] || 0) + 1;
+      if (o.t - m.t > this.cfg.matchSec) { this.close(m); m.color = o.overall.color; changed = true; }
+    }
+    return changed;
+  }
+  close(m) {
+    m.pending = false; m.ok = false;
+    const top = Object.entries(m.seen).sort((a, b) => b[1] - a[1])[0];
+    m.got = top ? top[0] : 'нет данных';
+  }
+}
+/* ==== CORE:END ==== */
+/* ==== Движок позы: один и тот же код в отдельном потоке (воркере) и на основном ==== */
+function poseEngine(mkCanvas) {   // самодостаточная функция: уходит в воркер текстом, поэтому ничего снаружи не берёт
+  let mp = null, vision = null, model = null, det = null, delegate = 'CPU', renderer = '', opt = null, ts = 0, rc = null, rg = null;
+  const nts = () => (ts = Math.max(ts + 1, performance.now()));
+  const why = e => String(e && e.message ? e.message : e);
+  function glName() {
+    try {
+      const gl = mkCanvas(2, 2).getContext('webgl2');
+      if (!gl) return 'нет WebGL2';
+      const ex = gl.getExtension('WEBGL_debug_renderer_info');
+      const r = String(gl.getParameter(ex ? ex.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return r;
+    } catch (_) { return 'нет WebGL2'; }
+  }
+  const softGL = r => /swiftshader|llvmpipe|softpipe|software|basic render|нет WebGL/i.test(r);   // «GPU» на процессоре медленнее честного CPU
+  async function fetchModel(urls, onProgress) {
+    let err = '';
+    for (const u of urls) {
+      try {
+        const r = await fetch(u);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const total = +r.headers.get('content-length') || 0;
+        let data;
+        if (r.body && r.body.getReader) {
+          const rd = r.body.getReader(), parts = []; let got = 0;
+          for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress(got, total); }
+          data = new Uint8Array(got); let o = 0; for (const p of parts) { data.set(p, o); o += p.length; }
+        } else data = new Uint8Array(await r.arrayBuffer());
+        if (data.length < 100000) throw new Error('файл слишком мал, это не модель');
+        return data;
+      } catch (e) { err += u + ': ' + why(e) + '; '; }
+    }
+    throw new Error('модель позы не скачалась (' + err + ')');
+  }
+  async function create(want) {
+    const mk = d => mp.PoseLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetBuffer: model.slice(), delegate: d }, runningMode: 'VIDEO', numPoses: 1,
+      minPoseDetectionConfidence: opt.det, minPosePresenceConfidence: opt.pres, minTrackingConfidence: opt.trk, outputSegmentationMasks: false
+    });
+    let next = null, used = want, note = '';
+    if (want === 'GPU') { try { next = await mk('GPU'); } catch (e) { note = 'GPU не запустился: ' + why(e); used = 'CPU'; } }
+    if (!next) { next = await mk('CPU'); used = 'CPU'; }
+    const old = det; det = next; delegate = used;
+    try { if (old) old.close(); } catch (_) {}
+    return { delegate, renderer, note };
+  }
+  return {
+    async init(o, onProgress) {
+      opt = o; model = await fetchModel(o.models, onProgress); renderer = glName();
+      const want = o.delegate === 'auto' ? (softGL(renderer) ? 'CPU' : 'GPU') : o.delegate;
+      let err = '';
+      for (const s of o.libs) {
+        try { mp = await import(s.lib); vision = await mp.FilesetResolver.forVisionTasks(s.wasm); return await create(want); }
+        catch (e) { err += s.lib + ': ' + why(e) + '; '; }
+      }
+      throw new Error('библиотека MediaPipe не загрузилась (' + err + ')');
+    },
+    setDelegate: create,
+    warm(w, h, n) {   // холостые прогоны: первый вызов на телефоне может занять секунды
+      const c = mkCanvas(w, h), g = c.getContext('2d'); g.fillStyle = '#777'; g.fillRect(0, 0, w, h);
+      const times = [];
+      for (let i = 0; i < n; i++) { const t0 = performance.now(); det.detectForVideo(c, nts()); times.push(Math.round(performance.now() - t0)); }
+      return times;
+    },
+    detect(img, w, h, rot) {   // rot — на сколько повернуть кадр перед нейросетью; точки возвращаются в координатах исходного кадра
+      let src = img;
+      if (rot) {
+        const W = rot === 180 ? w : h, H = rot === 180 ? h : w;
+        if (!rc) { rc = mkCanvas(W, H); rg = rc.getContext('2d', { alpha: false }); }
+        if (rc.width !== W || rc.height !== H) { rc.width = W; rc.height = H; }
+        if (rot === 90) rg.setTransform(0, 1, -1, 0, h, 0);
+        else if (rot === 270) rg.setTransform(0, -1, 1, 0, 0, w);
+        else rg.setTransform(-1, 0, 0, -1, w, h);
+        rg.drawImage(img, 0, 0, w, h);
+        rg.setTransform(1, 0, 0, 1, 0, 0);
+        src = rc;
+      }
+      const t0 = performance.now();
+      const r = det.detectForVideo(src, nts());
+      const ms = performance.now() - t0;
+      const L = r.landmarks && r.landmarks[0];
+      let out = { found: false, ms, w, h, rot };
+      if (L) {
+        const Wl = r.worldLandmarks && r.worldLandmarks[0], pts = new Float32Array(33 * 4), wpts = Wl ? new Float32Array(33 * 3) : null;
+        for (let i = 0; i < 33; i++) {
+          const p = L[i], u = p.x, v = p.y;
+          pts[i * 4] = rot === 90 ? v : (rot === 270 ? 1 - v : (rot === 180 ? 1 - u : u));
+          pts[i * 4 + 1] = rot === 90 ? 1 - u : (rot === 270 ? u : (rot === 180 ? 1 - v : v));
+          pts[i * 4 + 2] = p.z;
+          pts[i * 4 + 3] = p.visibility == null ? 1 : p.visibility;
+          if (wpts) {
+            const q = Wl[i];
+            wpts[i * 3] = rot === 90 ? q.y : (rot === 270 ? -q.y : (rot === 180 ? -q.x : q.x));
+            wpts[i * 3 + 1] = rot === 90 ? -q.x : (rot === 270 ? q.x : (rot === 180 ? -q.y : q.y));
+            wpts[i * 3 + 2] = q.z;
+          }
+        }
+        out = { found: true, ms, w, h, rot, pts, wpts };
+      }
+      if (r.close) r.close();
+      return out;
+    }
+  };
+}
+
+function poseWorkerMain() {
+  const E = poseEngine((w, h) => new OffscreenCanvas(w, h));
+  self.onmessage = async e => {
+    const m = e.data;
+    try {
+      if (m.type === 'init') {
+        let last = 0;
+        const info = await E.init(m.opt, (got, total) => { if (got - last > 200000 || got === total) { last = got; self.postMessage({ type: 'progress', got, total }); } });
+        self.postMessage({ type: 'ready', info });
+      } else if (m.type === 'warm') {
+        self.postMessage({ type: 'warmed', times: E.warm(m.w, m.h, m.n) });
+      } else if (m.type === 'detect') {
+        let r;
+        try { r = E.detect(m.bmp, m.w, m.h, m.rot); } finally { m.bmp.close(); }
+        r.type = 'res'; r.id = m.id;
+        self.postMessage(r, r.found ? (r.wpts ? [r.pts.buffer, r.wpts.buffer] : [r.pts.buffer]) : []);
+      }
+    } catch (x) { self.postMessage({ type: m.type === 'init' ? 'fail' : 'err', id: m.id, err: String(x && x.message ? x.message : x) }); }
+  };
+}
+
+/* ==== Управление детектором: воркер → при неудаче основной поток; один запрос в полёте; сторож зависаний ==== */
+const MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL_URLS = [
+  'models/pose_landmarker_lite.task',
+  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+  'https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite/resolve/main/pose_landmarker_lite.task'
+];
+class PoseManager {
+  constructor(cfg, onChange) {
+    this.cfg = cfg; this.onChange = onChange || (() => {});
+    this.st = 'idle'; this.mode = ''; this.delegate = ''; this.renderer = ''; this.note = ''; this.err = ''; this.progress = 0;
+    this.w = null; this.eng = null; this.rq = null; this.id = 0; this.errs = 0; this.noRs = false; this.cv = null; this.gen = 0;
+    this.ms = []; this.rt = []; this.level = 0; this.lvlT = 0; this.lvlHi = 0; this.lvlLo = 0; this.probe = null;
+  }
+  opts(delegate) {
+    const abs = p => new URL(p, location.href).href, c = this.cfg;
+    return {
+      libs: [{ lib: abs('models/vision_bundle.mjs'), wasm: abs('models/wasm') }, { lib: MP_CDN + '/vision_bundle.mjs', wasm: MP_CDN + '/wasm' }],
+      models: MODEL_URLS.map(abs), delegate, det: c.detConf, pres: c.presConf, trk: c.trkConf
+    };
+  }
+  startWorker(delegate) {   // → {w, info} или null
+    return new Promise(resolve => {
+      if (typeof Worker === 'undefined' || typeof createImageBitmap !== 'function' || typeof OffscreenCanvas === 'undefined') { this.err = 'браузер не умеет отдельный поток для видео'; return resolve(null); }
+      let w = null, url = null, tm = 0, done = false;
+      const end = (val, err) => {
+        if (done) return; done = true; clearTimeout(tm); if (url) URL.revokeObjectURL(url);
+        if (!val) { if (err) this.err = err; try { if (w) w.terminate(); } catch (_) {} }
+        resolve(val);
+      };
+      const arm = () => { clearTimeout(tm); tm = setTimeout(() => end(null, 'отдельный поток не ответил за 2 минуты'), 120000); };
+      try {
+        url = URL.createObjectURL(new Blob([poseEngine.toString() + '\n;(' + poseWorkerMain.toString() + ')();'], { type: 'text/javascript' }));
+        w = new Worker(url);
+        w.onerror = e => { if (!done) end(null, (e && e.message) || 'ошибка отдельного потока'); else if (this.w === w) this.fail((e && e.message) || 'ошибка отдельного потока'); };
+        w.onmessage = e => {
+          const m = e.data;
+          if (!done) {
+            if (m.type === 'progress') { this.progress = m.total ? Math.min(1, m.got / m.total) : 0; arm(); this.onChange(); }
+            else if (m.type === 'ready') end({ w, info: m.info });
+            else if (m.type === 'fail') end(null, m.err);
+          } else this.onMsg(w, m);
+        };
+        arm();
+        w.postMessage({ type: 'init', opt: this.opts(delegate) });
+      } catch (e) { end(null, String(e && e.message || e)); }
+    });
+  }
+  async startMain(delegate) {
+    const eng = poseEngine((w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; });
+    const info = await eng.init(this.opts(delegate), (got, total) => { this.progress = total ? Math.min(1, got / total) : 0; this.onChange(); });
+    this.eng = eng; this.mode = 'main'; this.use(info);
+  }
+  use(info) { this.delegate = info.delegate; this.renderer = info.renderer; this.note = info.note || ''; this.ms = []; this.rt = []; }
+  async load() {
+    if (this.st === 'loading' || this.st === 'ready') return this.st === 'ready';
+    this.st = 'loading'; this.err = ''; this.progress = 0; this.errs = 0; this.onChange();
+    const got = await this.startWorker(this.cfg.delegate);
+    if (got) { this.w = got.w; this.mode = 'worker'; this.use(got.info); }
+    else {
+      try { await this.startMain(this.cfg.delegate); }
+      catch (e) { this.st = 'fail'; this.err = String(e && e.message || e); this.onChange(); return false; }
+    }
+    await this.warm(640, 360);
+    this.st = 'ready'; this.onChange();
+    return true;
+  }
+  close() {
+    this.drop();
+    try { if (this.w) this.w.terminate(); } catch (_) {}
+    this.w = null; this.eng = null; this.st = 'idle'; this.mode = ''; this.probe = null; this.level = 0; this.gen++; this.onChange();
+  }
+  drop() { const rq = this.rq; this.rq = null; if (rq) { clearTimeout(rq.tm); if (rq.res) rq.res(null); } }
+  warm(w, h) {
+    if (this.mode === 'worker' && this.w) return new Promise(res => { this.wres = res; this.w.postMessage({ type: 'warm', w, h, n: 3 }); setTimeout(res, 20000); });
+    try { if (this.eng) this.eng.warm(w, h, 3); } catch (_) {}
+    return Promise.resolve();
+  }
+  onMsg(w, m) {
+    if (w !== this.w) return;
+    if (m.type === 'warmed') { if (this.wres) this.wres(); return; }
+    const rq = this.rq;
+    if (!rq || rq.id !== m.id) { if (m.type === 'err' && this.wres) this.wres(); return; }
+    clearTimeout(rq.tm); this.rq = null;
+    if (m.type === 'res') { m.rt = performance.now() - rq.t0; this.stat(m); rq.res(m); }
+    else { rq.res(null); this.fail(m.err); }
+  }
+  fail(err) {   // три ошибки подряд: GPU → CPU, затем основной поток
+    console.warn('Детектор позы:', err);
+    if (++this.errs < 3) return;
+    this.errs = 0; this.drop();
+    const wasGpu = this.delegate === 'GPU', mode = this.mode;
+    try { if (this.w) this.w.terminate(); } catch (_) {}
+    this.w = null;
+    if (mode === 'main' && !wasGpu) { this.st = 'fail'; this.err = String(err); this.onChange(); return; }
+    this.st = 'loading'; this.onChange();
+    (async () => {
+      const got = mode === 'worker' && wasGpu ? await this.startWorker('CPU') : null;
+      if (got) { this.w = got.w; this.use(got.info); this.note = 'GPU давал ошибки — переключился на CPU'; await this.warm(640, 360); }
+      else { try { await this.startMain('CPU'); this.note = 'отдельный поток отказал — считаю в основном'; } catch (e) { this.st = 'fail'; this.err = String(e && e.message || e); this.onChange(); return; } }
+      this.st = 'ready'; this.onChange();
+    })();
+  }
+  frameMax() { const f = this.cfg.frameMax; return this.level === 0 ? f : Math.min(f, this.level === 1 ? 480 : 384); }
+  stat(m) {
+    this.errs = 0;
+    if (m.found) { this.ms.push(m.ms); if (this.ms.length > 40) this.ms.shift(); }
+    this.rt.push(m.rt); if (this.rt.length > 40) this.rt.shift();
+    const now = performance.now();
+    if (now - this.lvlT > 2000 && this.rt.length >= 12) {   // разгрузка: долгий ответ → меньше кадр, быстрый → вернуть (с запасом)
+      this.lvlT = now; const r = median(this.rt);
+      if (r > 110) { this.lvlLo = 0; if (++this.lvlHi >= 2 && this.level < 2) { this.level++; this.lvlHi = 0; this.rt = []; } }
+      else if (r < 55) { this.lvlHi = 0; if (++this.lvlLo >= 5 && this.level > 0) { this.level--; this.lvlLo = 0; this.rt = []; } }
+      else this.lvlHi = this.lvlLo = 0;
+    }
+    this.autoDelegate();
+  }
+  autoDelegate() {   // режим «авто»: если GPU оказался медленным, пробуем CPU и оставляем того, кто быстрее
+    if (this.cfg.delegate !== 'auto' || this.mode !== 'worker' || this.ms.length < 25) return;
+    const med = median(this.ms);
+    if (!this.probe && this.delegate === 'GPU' && med > this.cfg.slowMs) {
+      this.probe = { gpu: med, phase: 'load' };
+      this.swap('CPU').then(ok => { this.probe.phase = ok ? 'cpu' : 'done'; });
+    } else if (this.probe && this.probe.phase === 'cpu') {
+      if (med < this.probe.gpu * 0.9) { this.probe.phase = 'done'; this.note = 'GPU медленный (' + Math.round(this.probe.gpu) + ' мс) — считаю на CPU (' + Math.round(med) + ' мс)'; this.onChange(); }
+      else { this.probe.phase = 'done'; this.swap('GPU').then(() => { this.note = 'проверил CPU: не быстрее, остаюсь на GPU'; this.onChange(); }); }
+    }
+  }
+  async swap(delegate) {   // новый поток поднимается рядом со старым — наблюдение не прерывается
+    const gen = this.gen, got = await this.startWorker(delegate);
+    if (!got) return false;
+    await new Promise(res => {   // прогреть новый поток до того, как отдать ему кадры
+      const usual = got.w.onmessage, back = () => { got.w.onmessage = usual; res(); };
+      got.w.onmessage = e => { if (e.data.type === 'warmed' || e.data.type === 'err') back(); };
+      got.w.postMessage({ type: 'warm', w: 640, h: 360, n: 2 }); setTimeout(back, 15000);
+    });
+    if (gen !== this.gen || !this.w) { got.w.terminate(); return false; }
+    this.drop(); this.w.terminate(); this.w = got.w; this.use(got.info); this.onChange();
+    return true;
+  }
+  async detect(video, rot) {   // → результат или null (занят, не готов, ошибка)
+    if (this.st !== 'ready' || this.rq) return null;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    const k = Math.min(1, this.frameMax() / Math.max(vw, vh)), bw = Math.round(vw * k), bh = Math.round(vh * k);
+    const t0 = performance.now();
+    if (this.mode === 'main') {
+      if (!this.cv) this.cv = document.createElement('canvas');
+      if (this.cv.width !== bw || this.cv.height !== bh) { this.cv.width = bw; this.cv.height = bh; }
+      try {
+        this.cv.getContext('2d', { alpha: false }).drawImage(video, 0, 0, bw, bh);
+        const m = this.eng.detect(this.cv, bw, bh, rot); m.rt = performance.now() - t0; this.stat(m); return m;
+      } catch (e) { this.fail(String(e && e.message || e)); return null; }
+    }
+    const rq = this.rq = { id: ++this.id, t0, res: null, tm: 0 };
+    let bmp;
+    try { bmp = await createImageBitmap(video, !this.noRs && bw < vw ? { resizeWidth: bw, resizeHeight: bh, resizeQuality: 'low' } : undefined); }
+    catch (_) { if (this.rq === rq) this.rq = null; this.noRs = true; return null; }
+    if (this.rq !== rq || !this.w) { bmp.close(); return null; }
+    return new Promise(res => {
+      rq.res = res;
+      rq.tm = setTimeout(() => { if (this.rq !== rq) return; this.rq = null; res(null); this.fail('нет ответа 5 с'); }, 5000);
+      this.w.postMessage({ type: 'detect', id: rq.id, bmp, w: bmp.width, h: bmp.height, rot }, [bmp]);
+    });
+  }
+  describe() {
+    if (this.st === 'loading') return 'загружаю' + (this.progress > 0 && this.progress < 1 ? ' модель ' + Math.round(this.progress * 100) + ' %' : '…');
+    if (this.st === 'fail') return 'не загрузилась';
+    if (this.st !== 'ready') return 'не загружена';
+    return this.delegate + (this.mode === 'worker' ? ' · отдельный поток' : ' · основной поток') + (this.ms.length ? ' · ' + Math.round(median(this.ms)) + ' мс' : '');
+  }
+}
+/* ==== Интерфейс ==== */
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids) if (c != null && c !== false) n.append(c);
+  return n;
+}
+
+const CFG_KEY = 'palata.cfg.v1', ZONES_KEY = 'palata.zones.v1';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+};
+const CFG = Object.assign({}, DEF_CFG);
+{ const saved = store.get(CFG_KEY) || {}; for (const k in DEF_CFG) if (typeof saved[k] === typeof DEF_CFG[k]) CFG[k] = saved[k]; }
+const changedCfg = () => Object.fromEntries(Object.keys(DEF_CFG).filter(k => CFG[k] !== DEF_CFG[k]).map(k => [k, CFG[k]]));
+const saveCfg = () => store.set(CFG_KEY, changedCfg());   // храним только отличия — новые значения по умолчанию подхватятся сами
+
+const video = $('video'), stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), appEl = $('app');
+const an = new Analyzer(CFG), ra = new RotAssist(), tester = new Tester(CFG);
+const pose = new PoseManager(CFG, () => onPoseChange());
+const S = {
+  kind: null, name: '', url: null, stream: null, camDev: '', facing: 'environment', cams: [], camInfo: '', zoom: null, camLost: false,
+  mode: 'setup', step: 0, zoneKind: 'bed', test: false, run: 0, t0: null,
+  gen: 0, rvfc: 0, raf: 0, due: 0, lastMedia: -1, srcT: [], anT: [], wallT: [], rateT: 0, prevTry: 0,
+  fr: null, frWall: 0, out: null, lastT: 0, lastWall: 0, ended: false, noBedAsked: false, hiddenAt: 0, wl: null, rec: [],
+  note: '', noteUntil: 0, aspect: 0, undo: [], sheet: '', ptr: null
+};
+
+const ZK = [
+  ['bed', 'Кровать', '#4aa3ff', 'Кровать целиком: от матраса вниз до точек, где ножки касаются пола.'],
+  ['chair', 'Стул', '#ffab4d', 'Стул целиком: спинка, сиденье и ножки до самого пола.'],
+  ['door', 'Дверь', '#3de6d1', 'Дверной проём. Пропал здесь — «вышел», в другом месте — «не вижу».'],
+  ['wall', 'Стена', '#c77dff', 'Необязательно: стена или поручень, на который могут опереться.']
+];
+const LYING_TIP = 'Лежащего видно плохо. Поставьте телефон сбоку от кровати (не в ногах и не в изголовье), на высоте 1,8–2,2 м, с наклоном вниз 20–35°, в 2,5–3,5 м. Свет — не из окна за кроватью.';
+const DOTS = { pos: ['наклон', 'колени', 'таз', 'зона'], fall: ['скорость таза', 'наклон', 'на полу', 'качание', 'рука у стены'], imm: ['голова', 'плечи', 'руки', 'ноги'] };
+const TAG = {
+  ok: { bg: 'rgba(204,239,182,.95)', ink: '#12250f', line: '#2fbf6a' },
+  warn: { bg: 'rgba(255,224,117,.96)', ink: '#2b2300', line: '#f2b705' },
+  bad: { bg: 'rgba(190,34,42,.96)', ink: '#ffffff', line: '#ff4650' },
+  grey: { bg: 'rgba(196,208,222,.92)', ink: '#18212b', line: '#8aa0b8' }
+};
+const COLOR_RU = { ok: 'зелёный', warn: 'жёлтый', bad: 'красный', grey: 'серый', ack: '—' };
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/* ---------- мелочи ---------- */
+function tstr(t) {
+  if (t == null || !isFinite(t)) return '—';
+  const s = Math.round(Math.max(0, t) * 10) / 10, m = Math.floor(s / 60), r = s - m * 60;
+  return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1);
+}
+const rel = t => (S.kind === 'camera' && S.t0 != null ? t - S.t0 : t);
+let toastTm = 0;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTm); toastTm = setTimeout(() => t.classList.remove('show'), ms || 3500); }
+function notice(text, ms) { S.note = text; S.noteUntil = performance.now() + ms; updateBanner(); }
+function updateBanner() {
+  const b = $('banner');
+  let t = '';
+  if (S.note && performance.now() < S.noteUntil) t = S.note;
+  else if (S.mode === 'run' && S.out && S.out.hint.lyingPoor) t = LYING_TIP;
+  if (b.textContent !== t) b.textContent = t;
+  b.hidden = !t;
+}
+
+/* ---------- источник ---------- */
+function camErrorText(e) {
+  const n = e && e.name;
+  if (!window.isSecureContext) return 'Камера работает только по HTTPS. Откройте страницу по https-адресу (GitHub Pages).';
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Доступ к камере запрещён. Разрешите камеру для этого сайта в настройках браузера и обновите страницу.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Подходящая камера не найдена.';
+  if (n === 'NotReadableError' || n === 'AbortError') return 'Камера занята другим приложением. Закройте другие приложения с камерой и повторите.';
+  return 'Не удалось включить камеру: ' + (e && e.message ? e.message : 'неизвестная ошибка') + '.';
+}
+async function waitFor(cond, ms) { const t0 = performance.now(); while (!cond()) { if (performance.now() - t0 > ms) return false; await new Promise(r => setTimeout(r, 40)); } return true; }
+function seekTo(t) {
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; video.removeEventListener('seeked', fin); res(); } };
+    video.addEventListener('seeked', fin); video.currentTime = t; setTimeout(fin, 2500);
+  });
+}
+function stopSource() {
+  loopStop();
+  if (S.stream) for (const tr of S.stream.getTracks()) { try { tr.stop(); } catch (_) {} }
+  S.stream = null; S.zoom = null; S.camLost = false; S.kind = null; S.gen++; pose.drop();
+  try { video.pause(); } catch (_) {}
+  video.srcObject = null; video.removeAttribute('src');
+  try { video.load(); } catch (_) {}
+  if (S.url) URL.revokeObjectURL(S.url);
+  S.url = null;
+}
+function newSession() {   // другой источник: прежние тревоги, журнал и зоны к нему не относятся
+  an.reset(); for (const k in an.zones) delete an.zones[k];
+  S.fr = null; S.out = null; S.undo = []; S.t0 = null; S.noBedAsked = false; S.ended = false; S.note = ''; S.srcT = []; ra.reset(); tester.jump();
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('нет API камеры'), { name: window.isSecureContext ? 'NotFoundError' : 'SecurityError' });
+  stopSource();
+  const base = S.camDev ? { deviceId: { exact: S.camDev } } : { facingMode: { ideal: S.facing } };
+  const size = CFG.camRes === 480 ? { width: { ideal: 640 }, height: { ideal: 480 } } : { width: { ideal: 1280 }, height: { ideal: 720 } };
+  const tries = [{ audio: false, video: Object.assign({}, base, size, { frameRate: { ideal: 30 } }) }, { audio: false, video: base }, { audio: false, video: true }];
+  let stream = null, err = null;
+  for (const t of tries) {
+    try { stream = await navigator.mediaDevices.getUserMedia(t); break; }
+    catch (e) { err = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'NotReadableError')) break; }
+  }
+  if (!stream) throw err || new Error('нет доступа');
+  newSession();
+  S.stream = stream;
+  video.srcObject = stream; video.muted = true; video.playbackRate = 1;
+  try { await video.play(); } catch (_) {}
+  if (!(await waitFor(() => video.videoWidth > 0, 6000))) { stopSource(); throw new Error('камера не отдаёт кадры'); }
+  S.kind = 'camera'; S.name = 'камера';
+  const tr = stream.getVideoTracks()[0];
+  tr.addEventListener('ended', () => { if (S.stream !== stream) return; S.camLost = true; notice('Камера отключилась. Нажмите ✕ и включите камеру заново.', 1e9); render(); });
+  const st = tr.getSettings ? tr.getSettings() : {};
+  S.camInfo = video.videoWidth + '×' + video.videoHeight + (st.frameRate ? ' · ' + Math.round(st.frameRate) + ' кадр/с' : '');
+  try { const cp = tr.getCapabilities ? tr.getCapabilities() : {}; if (cp.zoom && cp.zoom.max > cp.zoom.min) S.zoom = { min: cp.zoom.min, max: cp.zoom.max, step: cp.zoom.step || 0.1, value: st.zoom || cp.zoom.min }; } catch (_) {}
+  try { S.cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (_) { S.cams = []; }
+  loopStart();
+}
+function setZoom(v) { const tr = S.stream && S.stream.getVideoTracks()[0]; if (!tr || !S.zoom) return; S.zoom.value = v; tr.applyConstraints({ advanced: [{ zoom: v }] }).catch(() => {}); }
+async function loadFile(file) {
+  stopSource(); newSession();
+  S.url = URL.createObjectURL(file); S.name = file.name;
+  video.muted = true; video.loop = false; video.preload = 'auto'; video.playbackRate = 1;
+  await new Promise((res, rej) => {
+    let tm = 0;
+    const cleanup = () => { clearTimeout(tm); video.removeEventListener('loadeddata', ok); video.removeEventListener('error', bad); };
+    const ok = () => { cleanup(); res(); };
+    const bad = () => { cleanup(); rej(new Error('Браузер не смог открыть этот файл. Подойдёт MP4 (H.264) или WebM.')); };
+    tm = setTimeout(() => { cleanup(); if (video.readyState >= 2) res(); else rej(new Error('Видео не загрузилось за 15 секунд.')); }, 15000);
+    video.addEventListener('loadeddata', ok); video.addEventListener('error', bad);
+    video.src = S.url;
+  });
+  if (!isFinite(video.duration)) { await seekTo(1e7); await seekTo(0); }   // некоторые записи не сообщают длительность сразу
+  else await seekTo(Math.min(0.05, video.duration / 2));   // чтобы на айфоне сразу появился кадр
+  S.kind = 'file';
+  S.camInfo = video.videoWidth + '×' + video.videoHeight + (isFinite(video.duration) ? ' · ' + tstr(video.duration) : '');
+  const z = savedZones(true);
+  if (z) { Object.assign(an.zones, z); toast('Подставил зоны, обведённые для этого видео раньше.'); }
+  loopStart();
+}
+async function useCamera() {
+  const st = $('srcStatus'); if (st) { st.textContent = 'Запрашиваю камеру…'; st.className = 'status'; }
+  try { await startCamera(); renderSetup(); S.prevTry = 0; previewSoon(200); }
+  catch (e) { renderSetup(); const s = $('srcStatus'); if (s) { s.textContent = camErrorText(e); s.className = 'status bad'; } else toast(camErrorText(e)); }
+}
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const st = $('srcStatus'); if (st) { st.textContent = 'Открываю файл…'; st.className = 'status'; }
+  try { await loadFile(f); renderSetup(); S.prevTry = 0; previewSoon(60); }
+  catch (err) { stopSource(); renderSetup(); const s = $('srcStatus'); if (s) { s.textContent = err.message; s.className = 'status bad'; } else toast(err.message); }
+});
+
+/* ---------- кадры и анализ ---------- */
+function loopStop() {
+  try { if (S.rvfc && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(S.rvfc); } catch (_) {}
+  if (S.raf) cancelAnimationFrame(S.raf);
+  S.rvfc = 0; S.raf = 0;
+}
+function loopStart() { loopStop(); schedule(); }
+function schedule() {
+  if (video.requestVideoFrameCallback) S.rvfc = video.requestVideoFrameCallback(onFrame);
+  else S.raf = requestAnimationFrame(t => onFrame(t, null));
+}
+function onFrame(_, md) {
+  schedule();
+  const now = performance.now(), media = md && md.mediaTime != null ? md.mediaTime : video.currentTime;
+  if (media === S.lastMedia) return;   // тот же кадр
+  S.lastMedia = media;
+  S.srcT.push(now); while (S.srcT[0] < now - 2000) S.srcT.shift();
+  if (!video.paused) analyze(now, media);
+}
+function interval() {   // как часто звать нейросеть, мс
+  if (S.mode !== 'run') return 200;   // при настройке хватает 5 кадр/с — телефон не греется
+  const o = S.out;
+  const calm = o && !o.latched && (o.pos.state === 'unseen' || o.pos.state === 'out' || ((o.pos.state === 'lie' || o.pos.state === 'sit') && o.imm.stillFor > 8));
+  let iv = 1000 / Math.max(CFG.minFps + 2, calm ? CFG.idleFps : CFG.maxFps);
+  if (pose.mode === 'main' && pose.ms.length) iv = Math.max(iv, median(pose.ms) * 1.7);   // в основном потоке оставляем время интерфейсу
+  return iv;
+}
+async function analyze(now, media, force) {
+  if (!S.kind || pose.st !== 'ready' || pose.rq) return;   // не готовы или прошлый кадр ещё в работе — пропускаем
+  if (!force) { if (now < S.due - 6) return; const iv = interval(); S.due = Math.max(S.due + iv, now + iv * 0.5); }
+  const t = S.kind === 'camera' ? now / 1000 : media, gen = S.gen;
+  const r = await pose.detect(video, CFG.rotAssist ? ra.rot : 0);
+  if (r && gen === S.gen) onResult(r, t);
+}
+let prevTm = 0;
+function previewSoon(ms) {   // разобрать стоящий на паузе кадр (настройка зон, перемотка)
+  clearTimeout(prevTm);
+  prevTm = setTimeout(() => {
+    if (!S.kind || pose.st !== 'ready' || (S.mode === 'run' && !video.paused)) return;
+    if (pose.rq || video.readyState < 2) return previewSoon(150);
+    analyze(performance.now(), video.currentTime, true);
+  }, ms);
+}
+const unpack = (a, n) => { const out = new Array(33); for (let i = 0; i < 33; i++) out[i] = Array.from(a.subarray(i * n, i * n + n)); return out; };
+function torsoAngle(lm, w, h) {   // наклон туловища со знаком: 0 — вертикально, +90 — головой вправо; null — не видно
+  const v = i => lm[i][3] >= CFG.visThr;
+  if (!(v(11) || v(12)) || !(v(23) || v(24))) return null;
+  const mid = (i, j) => { const a = lm[i], b = lm[j]; if (v(i) === v(j)) return [(a[0] + b[0]) / 2 * w, (a[1] + b[1]) / 2 * h]; const c = v(i) ? a : b; return [c[0] * w, c[1] * h]; };
+  const sh = mid(11, 12), hp = mid(23, 24);
+  return Math.atan2(sh[0] - hp[0], hp[1] - sh[1]) * DEG;
+}
+function onResult(r, t) {
+  const now = performance.now();
+  const lm = r.found ? unpack(r.pts, 4) : null, wl = r.found && r.wpts ? unpack(r.wpts, 3) : null;
+  if (CFG.rotAssist) ra.update(lm ? torsoAngle(lm, r.w, r.h) : null); else ra.reset();
+  const A = S.anT;   // частота анализа по времени самого видео
+  if (A.length && (t < A[A.length - 1] || t - A[A.length - 1] > 4)) A.length = 0;
+  A.push(t); while (A.length > 2 && A[0] < t - 3) A.shift();
+  const fps = A.length > 2 && t - A[0] >= 1.8 ? (A.length - 1) / (t - A[0]) : null;
+  S.fr = { t, w: r.w, h: r.h, lm, wl, fps }; S.frWall = now;
+  if (S.mode === 'run') {
+    if (!video.paused) {
+      S.wallT.push(now); while (S.wallT[0] < now - 3000) S.wallT.shift();
+      S.out = an.step(S.fr); S.lastT = t; S.lastWall = now;
+      if (S.test) { record(r.rot); if (tester.update(S.out)) renderTest(); }
+      render(); adaptRate(now);
+    }
+  } else visStatus();
+  if (video.paused && S.prevTry < 14 && (!lm || (CFG.rotAssist && ra.rot !== r.rot))) { S.prevTry++; previewSoon(30); }   // стоп-кадр: пробуем повороты
+  requestDraw();
+}
+function record(rot) {   // точки скелета для разбора порогов (пишутся только в режиме теста)
+  if (S.rec.length >= 20000) return;
+  const f = S.fr, o = S.out, r3 = a => a && a.map(p => p.map(v => Math.round(v * 1000) / 1000));
+  S.rec.push({ t: Math.round(rel(f.t) * 1000) / 1000, run: S.run, w: f.w, h: f.h, rot, fps: f.fps && Math.round(f.fps * 10) / 10, lm: r3(f.lm), wl: r3(f.wl), out: [o.pos.state, o.pos.where, o.fall.color, o.imm.color, o.overall.color] });
+}
+function adaptRate(now) {   // телефон не успевает разбирать видеофайл — замедляем воспроизведение, а не пропускаем события
+  if (S.kind !== 'file' || !CFG.fileSlow || video.paused || now - S.rateT < 2500 || pose.rt.length < 6) return;
+  const can = 1000 / Math.max(1, median(pose.rt)), want = Math.round(clamp(can / 11, 0.25, 1) * 20) / 20, cur = video.playbackRate;
+  if (want < cur * 0.85 || want > cur * 1.2 || (want === 1 && cur < 1)) {
+    video.playbackRate = want; S.rateT = now; S.anT = [];
+    if (want < 0.99) notice('Телефон не успевает: замедлил видео до ×' + String(want).replace('.', ',') + '. Время считается по самому видео, пороги не искажаются.', 5000);
+  }
+}
+
+/* ---------- плашки ---------- */
+function greyReason(now) {   // когда показывать нечего, зелёного быть не должно
+  if (pose.st !== 'ready') return pose.st === 'fail' ? 'нейросеть не загрузилась' : 'нейросеть загружается';
+  if (S.camLost) return 'камера отключилась';
+  if (S.kind === 'camera' && video.paused) return 'пауза';
+  if (!video.paused && now - S.lastWall > 2000) return 'нет свежих кадров';
+  if (!S.out) return video.paused ? 'пауза — нажмите ▶' : 'набираю данные';
+  return null;
+}
+function blindView(why) {   // серые плашки; красные тревоги остаются до «Проверено»
+  const L = an.latch, prev = S.out;
+  const dots = k => (prev ? prev[k].dots.map(d => d[0]) : DOTS[k]).map(n => [n, false]);
+  const pos = { color: 'grey', text: 'не вижу', note: why, dots: dots('pos') };
+  const fall = L.fall ? { color: 'bad', text: L.fall.text, note: 'нажмите «Проверено» после осмотра', dots: dots('fall') } : { color: 'grey', text: 'не вижу', note: why, dots: dots('fall') };
+  const imm = L.imm ? { color: 'bad', text: 'на полу', note: 'был на полу — нажмите «Проверено»', dots: dots('imm') } : { color: 'grey', text: 'не вижу', note: why, dots: dots('imm') };
+  const overall = L.fall || L.imm
+    ? { color: 'bad', title: 'ТРЕВОГА', reason: (L.fall ? 'Падение и равновесие: ' + L.fall.text : 'Неподвижность: на полу') + ' · сейчас не вижу' }
+    : { color: 'grey', title: 'НЕ ВИЖУ', reason: why };
+  return { pos, fall, imm, overall };
+}
+function card(node, o) {
+  const dots = o.dots || [], key = o.color + '|' + o.text + '|' + (o.note || '') + '|' + dots.map(d => d[0] + (d[1] ? 1 : 0)).join();
+  if (node._key === key) return;
+  node._key = key;
+  node.className = 'plate ' + o.color;
+  node.querySelector('.pv').textContent = o.text;
+  node.querySelector('.pn').textContent = o.note || '';
+  const box = node.querySelector('.dots'); box.textContent = '';
+  for (const [name, on] of dots) box.append(el('span', { class: on ? 'on' : '' }, el('i'), name));
+}
+function render() {
+  if (S.mode !== 'run') return;
+  const why = greyReason(performance.now()), o = why ? blindView(why) : S.out;
+  card($('pPos'), o.pos); card($('pFall'), o.fall); card($('pImm'), o.imm);
+  const v = o.overall, latched = !!(an.latch.fall || an.latch.imm);
+  const tail = S.ended ? ' · видео закончилось' : (video.paused && S.kind === 'file' && !why ? ' · пауза' : '');
+  const n = $('ovl'), key = v.color + v.title + v.reason + latched + tail;
+  if (n._key !== key) {
+    n._key = key; n.className = 'plate ' + v.color;
+    $('ovTitle').textContent = v.title; $('ovReason').textContent = v.reason + tail; $('btnAck').hidden = !latched;
+  }
+  updateBanner();
+}
+function hud() {
+  if (S.mode !== 'run') return;
+  const rate = a => (a.length > 1 ? (a.length - 1) * 1000 / (a[a.length - 1] - a[0]) : 0);
+  const mine = rate(S.wallT), src = rate(S.srcT), c = $('chFps');
+  c.querySelector('b').textContent = video.paused || !mine ? '—' : String(Math.round(mine));
+  c.querySelector('small').textContent = 'кадр/с' + (!video.paused && src > mine + 1 ? ' из ' + Math.round(src) : '');
+  $('chDev').textContent = pose.st === 'ready' ? pose.delegate + (pose.ms.length ? ' · ' + Math.round(median(pose.ms)) + ' мс' : '') + (pose.mode === 'main' ? ' · осн. поток' : '') : 'нейросеть: ' + pose.describe();
+  $('chDemo').hidden = !CFG.demo;
+  const more = [];
+  if (CFG.rotAssist && ra.rot) more.push('⟳ ' + ra.rot + '°');
+  if (pose.level) more.push('кадр ' + pose.frameMax());
+  if (S.kind === 'file' && video.playbackRate < 0.99) more.push('×' + String(video.playbackRate).replace('.', ','));
+  $('chMore').hidden = !more.length; $('chMore').textContent = more.join(' · ');
+}
+
+/* ---------- рисование поверх видео ---------- */
+let drawReq = 0;
+function requestDraw() { if (!drawReq) drawReq = requestAnimationFrame(draw); }
+function geom() {   // где на экране лежит сам кадр (object-fit: contain)
+  const W = stage.clientWidth, H = stage.clientHeight, vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const k = Math.min(W / vw, H / vh), dw = vw * k, dh = vh * k;
+  return { W, H, dw, dh, ox: (W - dw) / 2, oy: (H - dh) / 2 };
+}
+function draw() {
+  drawReq = 0;
+  const G = geom(), dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(G.W * dpr), ph = Math.round(G.H * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, G.W, G.H);
+  if (!S.kind) return;
+  drawZones(G);
+  const fr = S.fr;
+  if (fr && fr.lm && (video.paused || performance.now() - S.frWall < 1500)) { drawSkeleton(G, fr); if (S.mode === 'run') drawHeadTag(G, fr); }
+  if (S.ptr && S.ptr.moved && S.ptr.vi < 0) {
+    ctx.beginPath(); S.ptr.path.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+    ctx.strokeStyle = ZK.find(z => z[0] === S.ptr.kind)[2]; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+}
+function drawZones(G) {
+  const X = p => G.ox + p[0] * G.dw, Y = p => G.oy + p[1] * G.dh, run = S.mode === 'run';
+  for (const [k, name, col] of ZK) {
+    const z = an.zones[k]; if (!z || !z.length) continue;
+    ctx.beginPath(); z.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p), Y(p)));
+    if (z.length > 2) { ctx.closePath(); ctx.fillStyle = col + (run ? '12' : '2b'); ctx.fill(); }
+    ctx.strokeStyle = col; ctx.lineWidth = run ? 1.5 : 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+    const top = z.reduce((a, b) => (b[1] < a[1] ? b : a));
+    ctx.font = '700 12px ' + FONT; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+    const tx = clamp(X(top) - 6, 4, G.W - 60), ty = Math.max(16, Y(top) - 4);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(name, tx, ty); ctx.fillStyle = col; ctx.fillText(name, tx, ty);
+    if (!run && S.step === 1 && k === S.zoneKind) for (const p of z) { ctx.beginPath(); ctx.arc(X(p), Y(p), 6.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke(); }
+  }
+}
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32]];
+const JOINTS = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+function drawSkeleton(G, fr) {
+  const P = fr.lm.map(p => ({ x: G.ox + p[0] * G.dw, y: G.oy + p[1] * G.dh, ok: p[3] >= CFG.visThr }));
+  const line = (a, b, ok) => { ctx.strokeStyle = ok ? '#4aa3ff' : 'rgba(170,180,195,.4)'; ctx.lineWidth = ok ? 3 : 1.2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  ctx.lineCap = 'round';
+  for (const [a, b] of BONES) line(P[a], P[b], P[a].ok && P[b].ok);
+  line(P[0], { x: (P[11].x + P[12].x) / 2, y: (P[11].y + P[12].y) / 2 }, P[0].ok && P[11].ok && P[12].ok);
+  for (const i of JOINTS) { ctx.beginPath(); ctx.arc(P[i].x, P[i].y, P[i].ok ? 3.8 : 2.2, 0, 7); ctx.fillStyle = P[i].ok ? '#fff' : 'rgba(170,180,195,.5)'; ctx.fill(); }
+}
+function drawHeadTag(G, fr) {   // плашка над человеком: положение и общий цвет
+  const o = S.out; if (!o || greyReason(performance.now())) return;
+  const vis = [0, 7, 8, 11, 12, 23, 24].map(i => fr.lm[i]).filter(p => p[3] >= CFG.visThr);
+  if (!vis.length) return;
+  const x = G.ox + vis.reduce((a, p) => a + p[0], 0) / vis.length * G.dw, top = G.oy + Math.min(...vis.map(p => p[1])) * G.dh;
+  const T = TAG[o.overall.color], l1 = o.pos.text, l2 = o.overall.title;
+  ctx.font = '800 16px ' + FONT; const w1 = ctx.measureText(l1).width;
+  ctx.font = '700 11px ' + FONT; const w2 = ctx.measureText(l2).width;
+  const w = Math.ceil(Math.max(w1, w2)) + 16, h = 36, bx = clamp(x - w / 2, 3, Math.max(3, G.W - w - 3)), by = Math.max(3, top - h - 22);
+  if (top - 5 > by + h) { ctx.strokeStyle = T.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(clamp(x, bx + 4, bx + w - 4), by + h); ctx.lineTo(x, top - 5); ctx.stroke(); }
+  ctx.fillStyle = T.bg; ctx.fillRect(bx, by, w, h);
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
+  ctx.fillStyle = T.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = '800 16px ' + FONT; ctx.fillText(l1, bx + 8, by + 13);
+  ctx.font = '700 11px ' + FONT; ctx.fillText(l2, bx + 8, by + 27);
+}
+
+/* ---------- зоны: обводка пальцем ---------- */
+const editing = () => S.mode === 'setup' && S.step === 1 && !!S.kind;
+function evPos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+const toNorm = (p, G) => [clamp((p.x - G.ox) / G.dw, 0, 1), clamp((p.y - G.oy) / G.dh, 0, 1)];
+const polyArea = s => Math.abs(s.reduce((a, p, i) => { const q = s[(i + 1) % s.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+function simplify(pts, eps) {   // Рамер — Дуглас — Пекер
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const todo = [[0, pts.length - 1]];
+  while (todo.length) {
+    const [a, b] = todo.pop(); let far = -1, best = eps;
+    for (let i = a + 1; i < b; i++) { const d = segDist({ x: pts[i][0], y: pts[i][1] }, pts[a], pts[b]); if (d > best) { best = d; far = i; } }
+    if (far > 0) { keep[far] = 1; todo.push([a, far], [far, b]); }
+  }
+  const out = pts.filter((_, i) => keep[i]);
+  if (out.length > 3 && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < 16) out.pop();
+  return out;
+}
+function selfCrosses(q) {
+  const side = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), n = q.length;
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    if (i === 0 && j === n - 1) continue;
+    const a = q[i], b = q[(i + 1) % n], c = q[j], d = q[(j + 1) % n];
+    if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true;
+  }
+  return false;
+}
+function addVertex(z, p, G) {   // углы идут по порядку обхода; касание прямо по стороне добавляет точку в эту сторону
+  if (z.length < 3) return z.concat([p]);
+  const P = q => [G.ox + q[0] * G.dw, G.oy + q[1] * G.dh], pp = P(p);
+  const d = z.map((q, i) => segDist({ x: pp[0], y: pp[1] }, P(q), P(z[(i + 1) % z.length])));
+  const put = i => z.slice(0, i + 1).concat([p], z.slice(i + 1));
+  const near = d.map((v, i) => i).sort((a, b) => d[a] - d[b]);
+  if (d[near[0]] <= 14) return put(near[0]);
+  const end = put(z.length - 1);
+  if (!selfCrosses(end)) return end;
+  for (const i of near) { const v = put(i); if (!selfCrosses(v)) return v; }
+  return end;
+}
+cv.addEventListener('pointerdown', e => {
+  if (!editing() || S.ptr) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = evPos(e), G = geom(), z = an.zones[S.zoneKind] || [];
+  let vi = -1, best = 24;
+  z.forEach((q, i) => { const d = Math.hypot(G.ox + q[0] * G.dw - p.x, G.oy + q[1] * G.dh - p.y); if (d < best) { best = d; vi = i; } });
+  S.ptr = { id: e.pointerId, sx: p.x, sy: p.y, vi, moved: false, path: [[p.x, p.y]], before: JSON.stringify(z), kind: S.zoneKind };
+});
+cv.addEventListener('pointermove', e => {
+  const q = S.ptr; if (!q || e.pointerId !== q.id) return;
+  const p = evPos(e);
+  if (!q.moved && Math.hypot(p.x - q.sx, p.y - q.sy) < 10) return;
+  q.moved = true;
+  if (q.vi >= 0) an.zones[q.kind][q.vi] = toNorm(p, geom());
+  else q.path.push([p.x, p.y]);
+  requestDraw();
+});
+function endStroke(e, cancel) {
+  const q = S.ptr; if (!q || e.pointerId !== q.id) return;
+  S.ptr = null;
+  const before = JSON.parse(q.before), G = geom();
+  if (cancel) { if (q.vi >= 0) an.zones[q.kind] = before; requestDraw(); return; }
+  let next = null;
+  if (q.vi >= 0) { if (q.moved) next = an.zones[q.kind]; }
+  else if (!q.moved) next = addVertex(before, toNorm({ x: q.sx, y: q.sy }, G), G);
+  else {
+    const s = simplify(q.path, 5);
+    if (s.length >= 3 && polyArea(s) > 600) next = s.map(p => toNorm({ x: p[0], y: p[1] }, G));
+    else toast('Обведите зону замкнутым контуром или отметьте углы касаниями.');
+  }
+  if (next) { an.zones[q.kind] = next; S.undo.push([q.kind, q.before]); if (S.undo.length > 60) S.undo.shift(); S.noBedAsked = false; saveZones(); }
+  renderSetup();
+}
+cv.addEventListener('pointerup', e => endStroke(e, false));
+cv.addEventListener('pointercancel', e => endStroke(e, true));
+const zoneKey = () => (S.kind === 'camera' ? 'camera' : 'file:' + S.name + ':' + video.videoWidth + 'x' + video.videoHeight);
+function saveZones() {
+  if (!S.kind) return;
+  const all = store.get(ZONES_KEY) || {};
+  if (Object.values(an.zones).some(z => z.length >= 3)) { all[zoneKey()] = { z: an.zones, a: video.videoWidth / video.videoHeight }; all.last = all[zoneKey()]; }
+  else delete all[zoneKey()];
+  store.set(ZONES_KEY, all);
+}
+function savedZones(onlySame) {   // копия сохранённых зон, если они подходят к этому кадру и отличаются от текущих
+  const all = store.get(ZONES_KEY) || {}, r = all[zoneKey()] || (onlySame ? null : all.last);
+  if (!r || !r.z || Math.abs(r.a - video.videoWidth / video.videoHeight) > 0.03 || JSON.stringify(r.z) === JSON.stringify(an.zones)) return null;
+  return JSON.parse(JSON.stringify(r.z));
+}
+function useSaved(z) { for (const k in an.zones) delete an.zones[k]; Object.assign(an.zones, z); renderSetup(); toast('Подставил прошлые зоны — проверьте, что они на своих местах.'); }
+function undoZone() {
+  const u = S.undo.pop(); if (!u) return toast('Отменять нечего.');
+  const [k, z] = u, a = JSON.parse(z);
+  if (a.length) an.zones[k] = a; else delete an.zones[k];
+  S.zoneKind = k; saveZones(); renderSetup();
+}
+function clearZone() {
+  const z = an.zones[S.zoneKind]; if (!z) return toast('Эта зона пустая.');
+  S.undo.push([S.zoneKind, JSON.stringify(z)]); delete an.zones[S.zoneKind]; saveZones(); renderSetup();
+}
+
+/* ---------- шаги настройки ---------- */
+const HINTS = ['Телефон стоит неподвижно, человека видно целиком — с головы до ног.', 'Проведите пальцем по контуру зоны или отметьте углы касаниями. Точки можно тащить.'];
+function switchRow(title, sub, val, on) {
+  const inp = el('input', { type: 'checkbox', onchange: e => on(e.target.checked) }); inp.checked = !!val;
+  return el('label', { class: 'swrow' }, el('span', { class: 'swt' }, el('span', { text: title }), sub ? el('small', { text: sub }) : null), el('span', { class: 'sw' }, inp, el('i')));
+}
+function placementCard() {
+  const tips = ['Неподвижно: штатив или крепление, не в руках.', 'Высота 1,8–2,2 м, объектив наклонён вниз на 20–35°.',
+    'Сбоку от кровати, а не в ногах и не в изголовье: лежащий должен быть виден поперёк кадра во весь рост.',
+    'В 2,5–4 м: стоящий и лежащий помещаются целиком, виден пол вокруг кровати и стула.',
+    'Свет сверху или из-за телефона. Окно за пациентом превращает его в тёмный силуэт.',
+    'Под одеялом ноги не видны — плашки станут серыми. Это честно; для проверки снимите одеяло или включите в настройках «Под одеялом».'];
+  return el('div', { class: 'card' }, el('details', {}, el('summary', { text: 'Как поставить камеру' }), el('ul', {}, ...tips.map(t => el('li', { text: t })))));
+}
+function cameraCard() {
+  const kids = [el('span', { class: 'ct', text: 'Камера' }),
+    el('div', { class: 'seg' }, ...[['environment', 'Основная'], ['user', 'Фронтальная']].map(([v, t]) => el('button', { type: 'button', class: !S.camDev && S.facing === v ? 'on' : '', onclick: () => { S.facing = v; S.camDev = ''; useCamera(); } }, t)))];
+  if (S.cams.length > 1) {
+    const sel = el('select', { 'aria-label': 'Объектив', onchange: e => { S.camDev = e.target.value; useCamera(); } }, el('option', { value: '' }, 'Объектив по умолчанию'), ...S.cams.map((d, i) => el('option', { value: d.deviceId }, d.label || 'Камера ' + (i + 1))));
+    sel.value = S.camDev; kids.push(sel);
+  }
+  if (S.zoom) {
+    const z = el('input', { type: 'range', class: 'rng', min: S.zoom.min, max: S.zoom.max, step: S.zoom.step, 'aria-label': 'Приближение', oninput: e => setZoom(+e.target.value) });
+    z.value = S.zoom.value; kids.push(el('div', { class: 'fld' }, el('span', { class: 'fl', text: 'Приближение (меньше — шире обзор)' }), z));
+  }
+  return el('div', { class: 'card' }, ...kids);
+}
+function fileCard() {
+  const dur = video.duration || 0;
+  const rng = el('input', { id: 'rng2', type: 'range', class: 'rng', min: 0, max: dur, step: 0.02, 'aria-label': 'Выбор кадра', oninput: e => { video.pause(); video.currentTime = +e.target.value; } });
+  rng.value = video.currentTime;
+  const jump = d => () => { video.pause(); video.currentTime = clamp(video.currentTime + d, 0, dur); };
+  return el('div', { class: 'card' },
+    el('div', { class: 'row between' }, el('span', { class: 'ct', text: 'Кадр видео' }), el('span', { id: 'tm2', class: 'tm', text: tstr(video.currentTime) + ' / ' + tstr(dur) })),
+    rng,
+    el('div', { class: 'row' }, el('button', { class: 'btn small', type: 'button', onclick: jump(-1) }, '◀ 1 с'),
+      el('button', { class: 'btn small', type: 'button', onclick: () => { if (video.paused) video.play().catch(() => {}); else video.pause(); } }, '⏯'),
+      el('button', { class: 'btn small', type: 'button', onclick: jump(1) }, '1 с ▶')));
+}
+function sourceStep() {
+  return [
+    el('div', { class: 'bigrow' },
+      el('button', { id: 'btnCam', class: 'big' + (S.kind === 'camera' ? ' on' : ''), type: 'button', onclick: useCamera }, el('span', { class: 'bi', text: '📷' }), 'Камера'),
+      el('button', { id: 'btnFile', class: 'big' + (S.kind === 'file' ? ' on' : ''), type: 'button', onclick: () => $('fileIn').click() }, el('span', { class: 'bi', text: '🎞' }), 'Видеофайл')),
+    el('div', { id: 'srcStatus', class: 'status' + (S.kind ? ' ok' : ''), text: S.kind === 'camera' ? 'Камера включена: ' + S.camInfo : (S.kind === 'file' ? 'Файл: ' + S.name + ' · ' + S.camInfo : 'Источник не выбран.') }),
+    S.kind === 'camera' ? cameraCard() : null,
+    S.kind === 'file' ? fileCard() : null,
+    el('div', { id: 'poseStatus', class: 'status' }),
+    placementCard(),
+    el('p', { class: 'fine', text: 'Исследовательский прототип, не медицинский прибор: не заменяет персонал и кнопку вызова. Видео обрабатывается прямо в телефоне и никуда не отправляется.' })
+  ];
+}
+function zonesStep() {
+  const info = ZK.find(z => z[0] === S.zoneKind), saved = savedZones(false);
+  return [
+    el('div', { class: 'seg' }, ...ZK.map(([k, name, col]) => el('button', { type: 'button', 'data-zone': k, class: S.zoneKind === k ? 'on' : '', onclick: () => { S.zoneKind = k; renderSetup(); } },
+      el('i', { class: 'zdot', style: 'background:' + col }), name + (an.zones[k] && an.zones[k].length >= 3 ? ' ✓' : '')))),
+    el('div', { class: 'fine', text: info[3] }),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn small', type: 'button', onclick: undoZone }, '↶ Отменить'),
+      el('button', { class: 'btn small danger', type: 'button', onclick: clearZone }, 'Стереть зону'),
+      saved ? el('button', { class: 'btn small', type: 'button', onclick: () => useSaved(saved) }, 'Прошлые зоны') : null),
+    el('div', { id: 'visStatus', class: 'status', text: 'Смотрю на кадр…' }),
+    S.kind === 'file' ? fileCard() : null,
+    el('div', { class: 'card' }, switchRow('Демо-режим', 'Долгие интервалы короткие: 2 часа = 1 минута', CFG.demo, v => { CFG.demo = v; saveCfg(); })),
+    placementCard()
+  ];
+}
+function renderSetup() {
+  if (S.mode !== 'setup') return;
+  const box = $('body'), keep = box.dataset.step === String(S.step) ? box.scrollTop : 0;
+  const open = [...box.querySelectorAll('details')].some(d => d.open);
+  $('stepNum').textContent = (S.step + 1) + ' / 2'; $('stepName').textContent = S.step ? 'Зоны' : 'Источник';
+  $('hint').textContent = HINTS[S.step];
+  box.textContent = ''; box.dataset.step = S.step;
+  box.append(...(S.step ? zonesStep() : sourceStep()).filter(Boolean));
+  if (open) box.querySelectorAll('details').forEach(d => { d.open = true; });
+  box.scrollTop = keep;
+  $('btnBack').hidden = S.step === 0;
+  const n = $('btnNext'); n.textContent = S.step ? 'Старт' : 'Далее: зоны'; n.className = 'btn ' + (S.step ? 'go' : 'primary');
+  onPoseChange(true);
+  requestDraw();
+}
+function visStatus() {   // что программа видит на кадре, пока обводим зоны
+  const n = $('visStatus'); if (!n) return;
+  let t, cls = '';
+  const fr = S.fr;
+  if (pose.st !== 'ready') { t = 'Нейросеть позы: ' + pose.describe(); cls = 'warn'; }
+  else if (!fr) t = 'Смотрю на кадр…';
+  else if (!fr.lm) t = 'Человека в этом кадре не вижу. Если в кадре никого — так и должно быть.';
+  else {
+    const v = i => fr.lm[i][3] >= CFG.visThr && fr.lm[i][0] >= 0 && fr.lm[i][0] <= 1 && fr.lm[i][1] >= 0 && fr.lm[i][1] <= 1;
+    const head = v(0), torso = (v(11) || v(12)) && (v(23) || v(24)), legs = (v(25) && v(27)) || (v(26) && v(28));
+    t = 'Вижу: голова ' + (head ? '✓' : '✗') + ' · туловище ' + (torso ? '✓' : '✗') + ' · ноги ' + (legs ? '✓' : '✗') + (torso && legs ? '' : '. Поправьте телефон: нужно всё тело.');
+    cls = torso && legs ? 'ok' : 'warn';
+  }
+  n.textContent = t; n.className = 'status ' + cls;
+}
+function onPoseChange(quiet) {
+  const n = $('poseStatus');
+  if (n) {
+    n.textContent = 'Нейросеть позы: ' + pose.describe() + (pose.note ? '. ' + pose.note : '');
+    n.className = 'status ' + (pose.st === 'ready' ? 'ok' : (pose.st === 'fail' ? 'bad' : 'warn'));
+    if (pose.st === 'fail') n.append(el('div', { class: 'fine', text: pose.err }), el('button', { class: 'btn small', type: 'button', onclick: () => pose.load() }, 'Повторить'));
+  }
+  visStatus();
+  if (pose.st === 'ready' && quiet !== true) { S.prevTry = 0; previewSoon(30); }
+}
+$('btnBack').addEventListener('click', () => { S.step = 0; renderSetup(); });
+$('btnNext').addEventListener('click', () => {
+  if (!S.kind) return toast('Сначала выберите камеру или видеофайл.');
+  if (S.step === 0) { S.step = 1; if (S.kind === 'file') video.pause(); S.prevTry = 0; renderSetup(); previewSoon(30); return; }
+  if (pose.st !== 'ready') return toast(pose.st === 'fail' ? 'Нейросеть не загрузилась: проверьте интернет и нажмите «Повторить» на шаге 1.' : 'Подождите: нейросеть ещё загружается.');
+  if (!(an.zones.bed && an.zones.bed.length >= 3) && !S.noBedAsked) { S.noBedAsked = true; return toast('Кровать не обведена — лежащий на ней будет считаться лежащим на полу. Обведите кровать или нажмите «Старт» ещё раз.', 7000); }
+  startRun();
+});
+
+/* ---------- мониторинг ---------- */
+const closeMarks = () => { for (const m of tester.marks) if (m.pending) tester.close(m); };
+function startRun() {
+  saveZones(); closeMarks();
+  S.mode = 'run'; S.run++; S.gen++; pose.drop();
+  S.ended = false; S.out = null; S.fr = null; S.anT = []; S.wallT = []; S.due = 0; S.lastMedia = -1; S.lastWall = performance.now(); S.note = '';
+  an.soft(); ra.reset(); tester.jump();
+  if (S.kind === 'camera' && S.t0 == null) S.t0 = performance.now() / 1000;
+  S.aspect = video.videoWidth / video.videoHeight;
+  appEl.classList.add('run'); $('mon').hidden = false; $('hud').hidden = false;
+  const file = S.kind === 'file';
+  $('fileCtl').hidden = !file; for (const id of ['tRestart', 'tBack', 'tFwd']) $(id).hidden = !file;
+  if (file) { video.playbackRate = 1; $('seek').max = video.duration || 0; video.currentTime = 0; updateSeek(); }
+  video.play().catch(() => toast('Нажмите ▶, чтобы начать.'));
+  playBtn(); renderTest(); wake(); loopStart(); render(); hud(); requestDraw();
+}
+function stopRun() {
+  S.mode = 'setup'; S.step = 1; S.gen++; pose.drop(); S.note = ''; closeMarks();
+  appEl.classList.remove('run'); $('mon').hidden = true; $('hud').hidden = true; updateBanner();
+  if (S.kind === 'file') video.pause(); else if (S.kind === 'camera') video.play().catch(() => {});
+  try { if (S.wl) S.wl.release(); } catch (_) {} S.wl = null;
+  S.fr = null; S.prevTry = 0; renderSetup(); previewSoon(100);
+}
+async function wake() {
+  try { if (CFG.wake && S.mode === 'run' && 'wakeLock' in navigator && !S.wl) { S.wl = await navigator.wakeLock.request('screen'); S.wl.addEventListener('release', () => { S.wl = null; }); } }
+  catch (_) { S.wl = null; }
+}
+function playBtn() { const b = $('tPlay'); b.textContent = video.paused ? '▶' : '⏸'; b.setAttribute('aria-label', video.paused ? 'Пуск' : 'Пауза'); }
+function updateSeek() {
+  if (S.kind !== 'file') return;
+  const txt = tstr(video.currentTime) + ' / ' + tstr(video.duration);
+  for (const [a, b] of [['seek', 'tm'], ['rng2', 'tm2']]) { const r = $(a), l = $(b); if (r && document.activeElement !== r) r.value = video.currentTime; if (l) l.textContent = txt; }
+}
+video.addEventListener('seeking', () => {
+  S.prevTry = 0; S.lastMedia = -1;
+  if (S.mode !== 'run') return;
+  an.soft(); ra.reset(); tester.jump(); S.out = null; S.anT = []; S.gen++; pose.drop(); S.ended = false; S.lastWall = performance.now(); render();   // перемотка — история начинается заново
+});
+video.addEventListener('seeked', () => { updateSeek(); if (S.kind === 'file' && video.paused) { S.fr = null; requestDraw(); previewSoon(20); } });
+video.addEventListener('play', () => { S.ended = false; S.anT = []; S.wallT = []; S.due = 0; S.lastWall = performance.now(); playBtn(); render(); });
+video.addEventListener('pause', () => { playBtn(); S.wallT = []; render(); hud(); });
+video.addEventListener('ended', () => { S.ended = true; if (S.mode === 'run') { closeMarks(); renderTest(); render(); } });
+video.addEventListener('timeupdate', updateSeek);
+video.addEventListener('resize', () => {
+  const a = video.videoWidth / video.videoHeight;
+  if (S.mode === 'run' && S.aspect && a && Math.abs(a - S.aspect) > 0.05) notice('Кадр повернулся — зоны больше не на местах. Верните телефон как было или нажмите ✕ и обведите зоны заново.', 15000);
+  requestDraw();
+});
+$('tPlay').addEventListener('click', () => { if (video.paused) video.play().catch(() => {}); else video.pause(); });
+$('tRestart').addEventListener('click', () => { video.currentTime = 0; video.play().catch(() => {}); });
+$('tBack').addEventListener('click', () => { video.currentTime = Math.max(0, video.currentTime - 1); });
+$('tFwd').addEventListener('click', () => { video.currentTime = Math.min(video.duration || 0, video.currentTime + 1); });
+$('seek').addEventListener('input', e => { video.currentTime = +e.target.value; });
+$('tExit').addEventListener('click', stopRun);
+$('btnAck').addEventListener('click', () => { an.ack(S.lastT); S.out = null; S.lastWall = performance.now(); render(); toast('Отмечено: «Проверено».'); });
+
+/* ---------- листы: общее ---------- */
+function openSheet(id, title, ...nodes) {
+  const b = $('sheetBody'), box = b.parentElement, keep = S.sheet === id ? box.scrollTop : 0;
+  S.sheet = id; $('sheetTitle').textContent = title;
+  b.textContent = ''; b.append(...nodes.filter(Boolean)); $('sheet').hidden = false; box.scrollTop = keep;
+}
+function closeSheet() { $('sheet').hidden = true; S.sheet = ''; }
+$('sheetClose').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+function download(name, text, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = el('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+  } catch (_) { toast('Не удалось сохранить файл на этом устройстве.'); }
+}
+function csv(name, rows) {
+  const cell = v => { const s = v == null ? '' : (typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v)); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  download(name, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); };
+
+/* ---------- режим теста ---------- */
+for (const [k, label] of TEST_KEYS) $('marks').append(el('button', { type: 'button', class: 'btn', 'data-k': k, onclick: () => mark(k) }, label));
+function mark(key) {
+  const t = S.kind === 'camera' ? performance.now() / 1000 : video.currentTime;
+  const m = tester.add(key, t);
+  Object.assign(m, { run: S.run, src: S.name, demo: CFG.demo, rel: rel(t) });
+  toast('Отмечено: «' + m.label + '» · ' + tstr(m.rel), 1600); renderTest();
+}
+const delayStr = d => (d == null ? '' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1).replace('.', ',') + ' с');
+function renderTest() {
+  const done = tester.marks.filter(m => !m.pending), ok = done.filter(m => m.ok);
+  $('btnMarks').textContent = 'Отметки: ' + tester.marks.length + (done.length ? ' · распознано ' + ok.length + ' из ' + done.length : '') + ' ▸';
+  if (S.sheet === 'test') testSheet();
+}
+function testSheet() {
+  const rows = tester.marks.slice().reverse().map(m => el('div', { class: 'trow' },
+    el('b', { text: m.n }), el('span', { class: 'tm', text: tstr(m.rel) }),
+    el('span', {}, el('b', { text: m.label }), el('small', { text: m.pending ? 'жду распознавания…' : 'программа: ' + m.got + (m.note ? ' (' + m.note + ')' : '') })),
+    el('span', { class: 'tres' + (m.pending ? '' : (m.ok ? ' ok' : ' bad')), text: m.pending ? '…' : (m.ok ? '✓ ' + delayStr(m.delay) : '✗') })));
+  openSheet('test', 'Режим теста',
+    rows.length ? el('div', {}, ...rows) : el('div', { class: 'empty', text: 'Отметок пока нет.' }),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn small primary', type: 'button', onclick: csvMarks }, 'Скачать CSV'),
+      el('button', { class: 'btn small', type: 'button', onclick: jsonPoints }, 'Точки скелета (JSON)'),
+      el('button', { class: 'btn small danger', type: 'button', onclick: () => { tester.reset(); S.rec = []; renderTest(); } }, 'Очистить')),
+    el('p', { class: 'fine', text: 'Задержка — от вашей отметки до распознавания. Не распознано за ' + CFG.matchSec + ' с — ставится ✗ и то, что программа показывала чаще всего.' }));
+}
+function csvMarks() {
+  if (!tester.marks.length) return toast('Отметок пока нет.');
+  csv('palata-test-' + stamp() + '.csv', [['№', 'Прогон', 'Время метки, с', 'Было на самом деле', 'Распознано', 'Задержка, с', 'Верно', 'Общая плашка', 'Источник', 'Демо'],
+    ...tester.marks.map(m => [m.n, m.run, m.rel, m.label, m.pending ? 'ещё жду' : m.got, m.pending ? '' : m.delay, m.pending ? '' : (m.ok ? 'да' : 'нет'), COLOR_RU[m.color] || '', m.src, m.demo ? 'да' : 'нет'])]);
+}
+function jsonPoints() {
+  if (!S.rec.length) return toast('Точки пишутся, пока включён режим теста и идёт анализ.');
+  download('palata-points-' + stamp() + '.json', JSON.stringify({ app: 'palata', v: 1, source: S.name, zones: an.zones, cfg: CFG, marks: tester.marks.map(m => ({ key: m.key, t: m.rel, run: m.run })), frames: S.rec }), 'application/json');
+}
+$('tTest').addEventListener('click', () => {
+  S.test = !S.test; $('testBar').hidden = !S.test; $('tTest').classList.toggle('on', S.test); tester.jump(); renderTest();
+  if (S.test) { toast('Нажимайте кнопку в тот момент, когда это происходит. Удобно ставить на паузу.', 5000); $('monScroll').scrollTop = $('monScroll').scrollHeight; }
+});
+$('btnMarks').addEventListener('click', testSheet);
+
+/* ---------- журнал ---------- */
+function journalSheet() {
+  const clock = w => new Date(w).toLocaleTimeString('ru-RU');
+  const list = an.events.slice(-300).reverse().map(e => el('div', { class: 'jrow ' + e.color },
+    el('span', { class: 'tm', text: clock(e.wall) }), el('span', { class: 'tm', text: tstr(rel(e.t)) }), el('span', {}, el('b', { text: e.plaque }), ' — ' + e.text)));
+  openSheet('journal', 'Журнал',
+    el('div', { class: 'row' },
+      el('button', { class: 'btn small primary', type: 'button', onclick: () => csv('palata-journal-' + stamp() + '.csv', [['Время, с', 'Часы', 'Плашка', 'Состояние', 'Цвет'], ...an.events.map(e => [rel(e.t), clock(e.wall), e.plaque, e.text, COLOR_RU[e.color] || ''])]) }, 'Скачать CSV'),
+      el('button', { class: 'btn small danger', type: 'button', onclick: () => { an.events.length = 0; journalSheet(); } }, 'Очистить')),
+    list.length ? el('div', {}, ...list) : el('div', { class: 'empty', text: 'Пока пусто.' }));
+}
+$('tLog').addEventListener('click', journalSheet);
+
+/* ---------- настройки ---------- */
+const SETS = [
+  ['Камера и скорость', [
+    ['delegate', 'Где считать нейросеть', 'sel', [['auto', 'Авто'], ['GPU', 'GPU (видеокарта)'], ['CPU', 'CPU']]],
+    ['frameMax', 'Кадр для нейросети, пикселей (до 640)', 'num', 256, 640, 16],
+    ['camRes', 'Камера (со следующего включения)', 'sel', [[720, '720p'], [480, '480p']]],
+    ['maxFps', 'Анализ, кадров в секунду — не больше', 'num', 8, 30, 1],
+    ['idleFps', 'В покое, кадров в секунду', 'num', 8, 30, 1],
+    ['rotAssist', 'Поворачивать кадр, чтобы лучше видеть лежащего', 'sw'],
+    ['fileSlow', 'Замедлять видео, если телефон не успевает', 'sw'],
+    ['wake', 'Не гасить экран', 'sw']]],
+  ['Видимость (когда серый)', [
+    ['visThr', 'Порог надёжности точки, 0–1', 'num', 0.2, 0.9, 0.05],
+    ['blindSec', 'Тело не видно дольше, с', 'num', 0.2, 5, 0.1],
+    ['lostSec', 'Пропал дольше, с → «вышел» / «не вижу»', 'num', 0.5, 10, 0.5],
+    ['minFps', '«Мало FPS», если меньше', 'num', 1, 15, 1],
+    ['doorMargin', 'Запас вокруг двери, доля кадра', 'num', 0, 0.2, 0.01],
+    ['blanket', 'Под одеялом: на кровати не требовать ноги', 'sw']]],
+  ['Положение (длины — в «туловищах», это ≈ 0,5 м)', [
+    ['tiltUp', 'Вертикально: наклон меньше, °', 'num', 15, 50, 1],
+    ['tiltLie', 'Горизонтально: наклон больше, °', 'num', 45, 80, 1],
+    ['kneeStraight', 'Колено прямое: угол больше, °', 'num', 130, 175, 1],
+    ['kneeBent', 'Колено согнуто: угол меньше, °', 'num', 90, 150, 1],
+    ['hipStand', 'Стоит: таз выше стоп на, туловищ', 'num', 0.8, 1.8, 0.05],
+    ['hipFloor', 'На полу: таз над стопами ниже, туловищ', 'num', 0.1, 0.9, 0.05],
+    ['walkSpeed', 'Идёт: скорость таза, туловищ/с', 'num', 0.15, 1.5, 0.05],
+    ['confirmSec', 'Подтверждать положение, с', 'num', 0.2, 3, 0.1],
+    ['confirmN', 'и не меньше кадров подряд', 'num', 2, 20, 1]]],
+  ['Падение и равновесие', [
+    ['dropSpeed', 'Рывок таза вниз, туловищ/с', 'num', 0.5, 4, 0.1],
+    ['fallTilt', 'Наклон при падении больше, °', 'num', 30, 80, 1],
+    ['fallSec', 'Упал: на полу не меньше, с', 'num', 0.3, 5, 0.1],
+    ['slideSec', 'Сполз: на полу не меньше, с', 'num', 1, 10, 0.5],
+    ['slideBack', 'Был выше пола не раньше, чем за, с', 'num', 5, 120, 5],
+    ['floorSec', 'Найден на полу: не меньше, с', 'num', 0.5, 15, 0.5],
+    ['swayDeg', 'Качание: размах наклона, °', 'num', 5, 30, 1],
+    ['swayRev', 'Качание: смен направления', 'num', 1, 6, 1],
+    ['swayWin', 'за время, с', 'num', 1.5, 6, 0.5],
+    ['wallArm', 'Опора: рука вытянута на, туловищ', 'num', 0.5, 1.4, 0.05],
+    ['wallSec', 'Опора дольше, с', 'num', 0.5, 5, 0.5]]],
+  ['Неподвижность', [
+    ['moveThr', 'Движение: смещение точки, туловищ', 'num', 0.03, 0.3, 0.01],
+    ['stillWin', 'Неподвижен: нет движения, с', 'num', 1, 15, 0.5],
+    ['reposHours', 'Сменить позу через, часов', 'num', 0.25, 6, 0.25],
+    ['slumpTilt', 'Свесился на стуле: наклон больше, °', 'num', 15, 60, 1],
+    ['slumpSec', 'и дольше, с', 'num', 1, 20, 1]]],
+  ['Тревога, демо, тест', [
+    ['ackPause', 'После «Проверено» молчать о том же, с', 'num', 5, 300, 5],
+    ['demo', 'Демо: долгие интервалы короткие', 'sw'],
+    ['demoFactor', 'Ускорение в демо, раз (120: 2 ч = 1 мин)', 'num', 10, 720, 10],
+    ['matchSec', 'Тест: ждать распознавания, с', 'num', 3, 60, 1]]]
+];
+function reloadPose() { pose.close(); pose.load(); }
+function setCfg(key, v) {
+  if (CFG[key] === v) return;
+  CFG[key] = v; saveCfg();
+  if (key === 'delegate') reloadPose();
+  if (key === 'rotAssist') ra.reset();
+  if (key === 'wake') { if (v) wake(); else if (S.wl) { S.wl.release().catch(() => {}); S.wl = null; } }
+  if (key === 'demo' && S.mode === 'setup') renderSetup();
+}
+function diagText() {
+  const rate = a => (a.length > 1 ? Math.round((a.length - 1) * 10000 / (a[a.length - 1] - a[0])) / 10 : 0);
+  return ['Умная палата · диагностика', 'браузер: ' + navigator.userAgent, 'экран: ' + innerWidth + '×' + innerHeight + ' @' + (window.devicePixelRatio || 1),
+    'источник: ' + (S.kind ? S.kind + ' ' + video.videoWidth + '×' + video.videoHeight : '—'),
+    'нейросеть: ' + pose.describe(), 'видеокарта (WebGL): ' + (pose.renderer || '—'), 'кадр для нейросети: до ' + pose.frameMax() + ' px',
+    'нейросеть, мс: ' + (pose.ms.length ? Math.round(median(pose.ms)) : '—') + ' · полный цикл кадра, мс: ' + (pose.rt.length ? Math.round(median(pose.rt)) : '—'),
+    'анализ, кадр/с: ' + (rate(S.wallT) || '—') + ' · источник: ' + (rate(S.srcT) || '—'),
+    'заметки: ' + (pose.note || pose.err || '—'), 'изменённые настройки: ' + JSON.stringify(changedCfg())].join('\n');
+}
+function copyDiag() {
+  (navigator.clipboard ? navigator.clipboard.writeText(diagText()) : Promise.reject()).then(() => toast('Скопировано.'), () => toast('Не получилось — выделите текст и скопируйте вручную.'));
+}
+function settingsSheet() {
+  const cards = SETS.map(([title, items]) => el('div', { class: 'card' }, el('span', { class: 'ct', text: title }), ...items.map(([key, label, type, a, b, step]) => {
+    if (type === 'sw') return switchRow(label, '', CFG[key], v => setCfg(key, v));
+    if (type === 'sel') {
+      const sel = el('select', { 'data-k': key, onchange: e => setCfg(key, typeof DEF_CFG[key] === 'number' ? +e.target.value : e.target.value) }, ...a.map(([v, t]) => el('option', { value: v }, t)));
+      sel.value = CFG[key];
+      return el('label', { class: 'fld' }, el('span', { class: 'fl', text: label }), sel);
+    }
+    const inp = el('input', { type: 'number', inputmode: 'decimal', 'data-k': key, min: a, max: b, step, onchange: e => { let v = parseFloat(String(e.target.value).replace(',', '.')); if (!isFinite(v)) v = DEF_CFG[key]; v = clamp(v, a, b); e.target.value = v; setCfg(key, v); } });
+    inp.value = CFG[key];
+    return el('label', { class: 'srow' }, el('span', { class: 'fl', text: label }), inp);
+  })));
+  openSheet('settings', 'Настройки', ...cards,
+    el('button', { class: 'btn danger', type: 'button', onclick: () => { const d = CFG.delegate; Object.assign(CFG, DEF_CFG); saveCfg(); if (d !== CFG.delegate) reloadPose(); settingsSheet(); renderSetup(); toast('Настройки возвращены по умолчанию.'); } }, 'Вернуть всё по умолчанию'),
+    el('div', { class: 'card' }, el('span', { class: 'ct', text: 'Диагностика (если тормозит — пришлите это)' }), el('pre', { class: 'diag', id: 'diag', text: diagText() }), el('button', { class: 'btn small', type: 'button', onclick: copyDiag }, 'Скопировать')));
+}
+$('tGear').addEventListener('click', settingsSheet);
+$('btnGear').addEventListener('click', settingsSheet);
+
+/* ---------- запуск ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { S.hiddenAt = Date.now(); return; }
+  const sec = S.hiddenAt ? Math.round((Date.now() - S.hiddenAt) / 1000) : 0; S.hiddenAt = 0;
+  if (!S.kind) return;
+  if (S.kind === 'camera') video.play().catch(() => {});
+  loopStart();
+  if (S.mode !== 'run' || sec < 2) return;
+  an.events.push({ t: S.lastT, wall: Date.now(), plaque: 'Общая', color: 'grey', text: 'наблюдение прерывалось на ' + durStr(sec) + ' (экран выключался или было открыто другое приложение)' });
+  notice('Наблюдение прерывалось на ' + durStr(sec) + ': всё это время программа ничего не видела.', 9000);
+  wake();
+});
+if (window.ResizeObserver) new ResizeObserver(() => requestDraw()).observe(stage); else window.addEventListener('resize', requestDraw);
+setInterval(() => {
+  if (S.mode === 'run') { render(); hud(); requestDraw(); }
+  updateBanner();
+  if (S.sheet === 'settings' && $('diag')) $('diag').textContent = diagText();
+}, 500);
+renderSetup();
+pose.load();
+</script>
+</body>
+</html>
